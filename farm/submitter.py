@@ -43,6 +43,7 @@ class Submitter:
         dry_run: bool = False,
         journal_path: str | Path | None = None,
         logger: logging.Logger | None = None,
+        on_event: Any = None,
     ):
         self.adapter = adapter
         self.rate_limit_rps = rate_limit_rps
@@ -55,6 +56,7 @@ class Submitter:
         self.dry_run = dry_run
         self.log = logger or logging.getLogger("farm.submitter")
         self.journal_path = Path(journal_path) if journal_path else None
+        self.on_event = on_event
 
         self.queue: asyncio.Queue[Any] = asyncio.Queue()
         self._seen: set[str] = set()
@@ -293,10 +295,28 @@ class Submitter:
             pass
 
     def _record(self, item: SubmitItem, *, status: str, message: str, accepted: bool | None) -> None:
+        now = time.time()
+        if self.on_event is not None:
+            try:
+                self.on_event(
+                    {
+                        "ts": now,
+                        "status": status,
+                        "accepted": accepted,
+                        "flag_tag": self._log_tag(item.flag),
+                        "service": item.service,
+                        "target": item.target,
+                        "source": item.source,
+                        "attempts": item.attempts,
+                        "message": message,
+                    }
+                )
+            except Exception as exc:
+                self.log.debug("on_event callback failed: %s", exc)
         if not self.journal_path:
             return
         row = {
-            "ts": time.time(),
+            "ts": now,
             "status": status,
             "accepted": accepted,
             "flag": item.flag,

@@ -254,20 +254,16 @@ farm:
 .venv\Scripts\python -m farm doctor --config config\event.example.yaml
 ```
 
-## 12. Известные ограничения / что можно улучшить при необходимости
+## 12. Телеметрия, Web Dashboard и управление в рантайме
 
-- Нет веб-интерфейса/дашборда — статус в логах и `team_state/`.
-- `farm scan` сканирует только IPv4 TCP connect; для UDP/ARP/OS fingerprint
-  используй nmap (`tools\bin\nmap.cmd`). Сканер намеренно не шлёт никаких
-  эксплойтов и не меняет состояние.
-- Нет auto-reload плагинов: после правки `exploit.py` перезапусти живой процесс.
-- Для Volga нет API team→host: сопоставление только через `config.teams`.
-- Нет универсального адаптера произвольного HTTP ACS; неизвестный ACS → нужен
-  небольшой адаптер (или пока dry-run).
-- Скрипт агрессивно полагается на `asyncio`; на Windows большое число
-  одновременных TCP-соединений/потоков может упираться в лимиты ОС — при
-  необходимости снизь `max_inflight`/`cycle` или используй Linux/WSL.
-- Хранение журнала — append-only JSONL без ротации; для длинной игры файл
-  растёт (не критично).
-- `Submitter` считает `seen` по точному значению строки; если сервис меняет
-  регистр/пробелы — нормализуй значение в плагине до `ctx.emit`.
+- `farm/telemetry.py` — потокобезопасный `FarmTelemetry` с кольцевым буфером событий (флаги всегда маскируются как `flag#<sha256[:10]>`), бакетами по 10 секунд для графика throughput и матрицей `Service × Team` (флаги, задержки, статусы `ok`/`timeout`/`error`/`paused`).
+- `farm/web.py` + `farm/static/index.html` — встроенный (`farm --ui`) и автономный (`farm ui --demo` / journal tail) FastAPI-сервер с SSE-стримом (`/api/events`), управлением плагинами (`POST /api/plugins/{name}/toggle`, `POST /api/plugins/{name}/reload`) и ручной отправкой (`POST /api/submit`). Интерфейс полностью автономный (без CDN).
+- `farm/tui.py` — кроссплатформенный Rich-монитор (`farm watch`) для терминала.
+- `Dispatcher` поддерживает горячую перезагрузку (`reload_plugin`) и паузу/возобновление (`set_plugin_paused`) любого плагина без остановки фермы.
+
+### Известные ограничения
+
+- `farm scan` сканирует только IPv4 TCP connect; для UDP/OS fingerprint используйте `nmap`.
+- Для VolgaCTF нет API team→host: сопоставление только через `config.teams`.
+- Журнал `team_state/submissions.jsonl` — append-only JSONL без ротации.
+- `Submitter` считает `seen` по точному значению строки; при нестандартном регистре нормализуйте значение в плагине до `ctx.emit`.

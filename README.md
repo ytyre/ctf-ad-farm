@@ -1,26 +1,27 @@
 # ctf-ad-farm
 
-Асинхронная ферма флагов для соревнований **Attack-Defense CTF**.
+Асинхронная ферма флагов для соревнований **Attack-Defense CTF** с живым веб-дашбордом, Rich TUI и управлением плагинами без перезапуска.
 
-Чистое ядро без привязки к конкретной игре: независимые воркеры по каждой паре `(сервис, команда)`, неблокирующая отправка флагов сразу после обнаружения, дедупликация, rate-limiting и поддержка популярных ACS.
+![ctf-ad-farm Web Dashboard](docs/dashboard.png)
 
 ## Возможности
 
+- **Живой Web Dashboard** (`farm/web.py`, `farm/static/index.html`) — 100% автономный (без CDN, работает в закрытой CTF-сети):
+  - KPI-метрики: принятые флаги, throughput (`flags/min`), отклонённые и `accept rate`, активные воркеры, очередь, число запросов в ACS;
+  - График пропускной способности (SVG stacked bars, интервалы по 10 с);
+  - **Матрица атак `Service × Team`** с количеством флагов, задержкой (`ms`) и статусами (`ok`, `TMO`, `ERR`, `PAUSE`);
+  - **Управление плагинами в рантайме**: `Pause / Resume` и `Hot-Reload` без остановки фермы;
+  - Лента отправок с фильтрами (`All / Accepted / Rejected / Dry-run`), маскированием флагов (`flag#<sha256>`) и ручной отправкой.
+- **Кроссплатформенный Rich TUI** (`farm/tui.py`) — `python -m farm watch` для мониторинга `submissions.jsonl` прямо в терминале.
 - **Мульти-ACS из коробки** (`farm/acs/`):
   - **ForcAD** (`api/client/teams/`, `tasks/`, `attack_data/`, батчевая сдача `PUT /flags` с `X-Team-Token`);
   - **HackerDom / checksystem** (`/api/info`, `/flag_ids`, `PUT /flags`);
   - **VolgaCTF Final** (`api/service/v1/list`, `api/open_data/v1`, `flag/submit`, декодер JWT-капсул);
   - **Static** — цели из `config/event.yaml` для локальной отладки и dry-run.
-  - Автоопределение платформы командой `detect` (или `acs.kind: auto`).
 - **Быстрый асинхронный диспетчер** (`farm/dispatcher.py`): один поллер на сервис, отдельные воркеры на каждую команду, общий семафор `max_inflight`, автоматический пропуск своей команды (`team_id` / `own_ips`).
-- **Мгновенный Submitter** (`farm/submitter.py`): `ctx.emit(flag)` работает синхронно и без блокировок; дедупликация, `LeakyBucket` rate-limiter, конкурентная отправка, батчи и экспоненциальные ретраи с журналом `team_state/submissions.jsonl`.
-- **Распознавание флагов** (`farm/flags.py`): встроенные regex (ForcAD `[A-Z][A-Z0-9]{30}=`, `FLAG{...}`, `CTF{...}`, `32hex=`, etc.), декодер капсул VolgaCTF, HTML-unescape и поддержка пользовательских паттернов.
-- **Простая система плагинов** (`exploits/<slug>/`): генерация шаблонов через `scaffold` и локальное доказательство эксплойта через `prove`.
-- **Дополнительные утилиты**:
-  - `scan` — асинхронный TCP-сканер портов;
-  - `findings` — общий реестр уязвимостей (JSONL + автогенерация `FINDINGS.md`);
-  - `vm` — помощники для работы с VirtualBox (`VBoxManage`);
-  - `scripts/watch_farm.ps1` — консольный монитор принятых флагов (без вывода самих значений).
+- **Мгновенный Submitter** (`farm/submitter.py`): `ctx.emit(flag)` синхронный и неблокирующий; дедупликация, `LeakyBucket` rate-limiter, конкурентные батчи, экспоненциальные ретраи и журнал `team_state/submissions.jsonl`.
+- **Распознавание флагов** (`farm/flags.py`): встроенные regex (ForcAD `[A-Z][A-Z0-9]{30}=`, `FLAG{...}`, `CTF{...}`, `32hex=`), декодер капсул VolgaCTF, HTML-unescape и кастомные паттерны.
+- **Плагины и локальное доказательство**: `scaffold` + `prove` для проверки эксплойта синтетическим флагом до запуска на бою.
 
 ## Быстрый старт
 
@@ -38,9 +39,15 @@ Linux / macOS:
 ./scripts/bootstrap.sh
 ```
 
-### 2. Настройка
+### 2. Демо-режим дашборда (посмотреть UI за 1 команду)
 
-Скопируйте шаблоны конфига и переменных окружения:
+```powershell
+.\ctf.cmd ui --demo --host 127.0.0.1 --port 8765
+```
+
+Откройте **http://127.0.0.1:8765** в браузере.
+
+### 3. Настройка под игру
 
 ```powershell
 copy config\event.example.yaml config\event.yaml
@@ -48,10 +55,10 @@ copy .env.example .env
 ```
 
 - В `.env` укажите `ACS_TOKEN=<токен команды>`.
-- В `config/event.yaml` заполните `team_id`, `own_ips`, `acs.base_url` (и при необходимости `teams` / `services`).
-- Поддерживается прокси через переменную окружения `CTF_PROXY` (например, `socks5h://127.0.0.1:10808`).
+- В `config/event.yaml` заполните `team_id`, `own_ips`, `acs.base_url`.
+- При необходимости прокси задаётся через `CTF_PROXY` (например, `socks5h://127.0.0.1:10808`).
 
-### 3. Проверка и запуск
+### 4. Проверка и запуск
 
 ```powershell
 # Проверить зависимости, конфиг и плагины
@@ -69,8 +76,11 @@ copy .env.example .env
 # Пробный проход без отправки флагов
 .\ctf.cmd farm --config config\event.yaml --dry-run --once
 
-# Боевой непрерывный режим
-.\ctf.cmd farm --config config\event.yaml
+# Боевой режим со встроенным веб-дашбордом
+.\ctf.cmd farm --config config\event.yaml --ui --ui-port 8765
+
+# Или терминальный монитор по журналу
+.\ctf.cmd watch
 ```
 
 На Linux / macOS используйте `./ctf.sh` вместо `.\ctf.cmd` (или `python -m farm ...`).
@@ -83,8 +93,6 @@ copy .env.example .env
 - `exploit.py` — точка входа `async def exploit(ctx, target)`;
 - `seed_test.py` — локальный скрипт для `farm prove` (принимает `--flag/--host/--port`, печатает JSON `{"locators": [...]}` последней строкой stdout).
 
-Минимальный пример `exploit.py`:
-
 ```python
 async def exploit(ctx, target):
     for loc in target.locators or []:
@@ -93,7 +101,7 @@ async def exploit(ctx, target):
             ctx.emit_text(resp.text)
 ```
 
-Доступно в `ctx`: `ctx.http` (`httpx.AsyncClient`), `ctx.emit(flag)`, `ctx.emit_text(text)`, `ctx.cache` (dict), `ctx.settings` (dict), `ctx.log`.
+Доступно в `ctx`: `ctx.http` (`httpx.AsyncClient`), `ctx.emit(flag)`, `ctx.emit_text(text)`, `ctx.cache`, `ctx.settings`, `ctx.log`.
 
 ## Основные команды CLI
 
@@ -105,8 +113,10 @@ async def exploit(ctx, target):
 | `scaffold <slug>` | Создание шаблонов плагина и анализа сервиса |
 | `prove <slug>` | Локальная проверка плагина синтетическим флагом |
 | `submit <flag...>` | Ручная отправка флагов через настроенный ACS |
-| `findings add/list/update/rebuild` | Ведение общего списка находок |
-| `farm [--once] [--dry-run]` | Запуск непрерывной фермы флагов |
+| `findings add/list/update/rebuild` | Ведение общего реестра находок |
+| `farm [--ui] [--once] [--dry-run]` | Запуск непрерывной фермы (с опциональным Web UI) |
+| `ui [--demo] [--port 8765]` | Автономный Web Dashboard (по журналу или в демо-режиме) |
+| `watch [--once]` | Кроссплатформенный Rich TUI-монитор |
 | `vm list/doctor/show/snapshot/net/...` | Управление VirtualBox VM |
 
 ## Структура проекта
@@ -114,18 +124,21 @@ async def exploit(ctx, target):
 ```text
 farm/                  # Ядро фермы (CLI, диспетчер, submitter, флаги, плагины, ACS)
   acs/                 # Адаптеры: forcad, hackerdom, volga, static
-exploits/_template/    # Шаблон плагина сервиса (manifest, exploit, seed_test)
+  static/index.html    # Автономный Web Dashboard (SSE + SVG + heatmap)
+  telemetry.py         # Потокобезопасная телеметрия и маскирование флагов
+  web.py               # FastAPI-сервер дашборда и DemoSimulator
+  tui.py               # Rich-монитор для терминала
+exploits/_template/    # Шаблон плагина сервиса
 analyses/_TEMPLATE.md  # Шаблон разбора сервиса
 config/
   event.example.yaml   # Шаблон конфигурации события
 scripts/
   bootstrap.ps1 / .sh  # Создание venv и установка зависимостей
-  watch_farm.ps1       # Мониторинг прогресса в терминале
+  watch_farm.ps1       # PowerShell-монитор
 docs/
   FARM_ARCHITECTURE.md # Подробное описание архитектуры
-tests/                 # Юнит-тесты ядра
-ctf.cmd / ctf.sh       # Обёртки запуска python -m farm
-.env.example           # Шаблон переменных окружения
+  dashboard.png        # Скриншот веб-дашборда
+tests/                 # Юнит-тесты ядра, телеметрии, API и TUI
 ```
 
 ## Разработка и тесты

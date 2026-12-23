@@ -27,8 +27,9 @@ from .config import EventConfig
 from .context import ExploitContext
 from .flags import FlagExtractor
 from .models import ServiceRecord, Target, TargetBinding, TeamRecord
-from .plugins import LoadedPlugin
+from .plugins import LoadedPlugin, load_plugin_dir
 from .submitter import Submitter
+from .telemetry import FarmTelemetry
 
 log = logging.getLogger("farm.dispatcher")
 
@@ -54,6 +55,7 @@ class Dispatcher:
         *,
         dry_run: bool = False,
         once: bool = False,
+        telemetry: FarmTelemetry | None = None,
     ):
         self.cfg = cfg
         self.adapter = adapter
@@ -63,6 +65,7 @@ class Dispatcher:
         self.extractor = extractor
         self.dry_run = dry_run
         self.once = once
+        self.telemetry = telemetry
 
         self._stop_event = asyncio.Event()
         self._sem = asyncio.Semaphore(max(1, int(cfg.farm.max_inflight)))
@@ -73,13 +76,64 @@ class Dispatcher:
         self._tasks: list[asyncio.Task[Any]] = []
         self._missing_host_warned: set[str] = set()
         self._worker_error_counts: dict[tuple[str, str, str], int] = defaultdict(int)
+        self._paused_plugins: set[str] = set()
         self._last_status = 0.0
+
+    # --------------------------------------------------------- runtime control
+    def is_plugin_paused(self, name: str) -> bool:
+        return name in self._paused_plugins
+
+    def set_plugin_paused(self, name: str, paused: bool) -> bool:
+        if name not in self.plugins:
+            return False
+        if paused:
+            self._paused_plugins.add(name)
+        else:
+            self._paused_plugins.discard(name)
+        if self.telemetry is not None:
+            self.telemetry.set_plugin_paused(name, paused)
+        log.info("plugin %s %s", name, "PAUSED" if paused else "RESUMED")
+        return True
+
+    def reload_plugin(self, name: str) -> tuple[bool, str]:
+        old = self.plugins.get(name)
+        if old is None:
+            return False, f"plugin {name!r} not found"
+        try:
+            updated = load_plugin_dir(old.directory)
+        except Exception as exc:
+            msg = f"reload failed: {type(exc).__name__}: {exc}"
+            log.warning("plugin %s %s", name, msg)
+            return False, msg
+        self.plugins[name] = updated
+        for rt in self._runtimes:
+            for idx, p in enumerate(rt.plugins):
+                if p.name == name:
+                    rt.plugins[idx] = updated
+        for key in list(self._worker_error_counts):
+            if key[2] == name:
+                self._worker_error_counts[key] = 0
+        if self.telemetry is not None:
+            self.telemetry.register_plugin(
+                updated.name,
+                acs_name=updated.acs_name,
+                port=updated.port,
+                timeout_sec=updated.timeout_sec,
+                paused=self.is_plugin_paused(name),
+            )
+            self.telemetry.mark_plugin_reloaded(name)
+        log.info("plugin %s RELOADED from %s", name, updated.directory)
+        return True, f"reloaded {name}"
 
     # ------------------------------------------------------------------ setup
     async def _load_teams(self) -> dict[str, TeamRecord]:
         try:
             teams = await self.adapter.list_teams()
             self._teams = {str(t.id): t for t in teams}
+            if self.telemetry is not None:
+                for t in teams:
+                    if not self.cfg.is_own(str(t.id), t.host):
+                        self.telemetry.register_team(str(t.id), name=t.name, host=t.host or "")
         except Exception as exc:
             log.warning("adapter.list_teams failed: %s", exc)
             self._teams = {}
@@ -148,6 +202,15 @@ class Dispatcher:
             runtime.plugins.append(plugin)
             if runtime.spec is None and spec is not None:
                 runtime.spec = spec
+            if self.telemetry is not None:
+                self.telemetry.register_service(plugin.name, acs_name=chosen.name, acs_id=str(chosen.id))
+                self.telemetry.register_plugin(
+                    plugin.name,
+                    acs_name=chosen.name,
+                    port=self._effective_port(runtime, plugin),
+                    timeout_sec=plugin.timeout_sec,
+                    paused=self.is_plugin_paused(plugin.name),
+                )
         self._runtimes = list(groups.values())
         return self._runtimes
 
@@ -256,8 +319,26 @@ class Dispatcher:
         delay = max(0.0, min(float(delay), 60.0))
         timeout = max(0.1, float(plugin.timeout_sec or self.cfg.farm.plugin_timeout_sec))
         while not self._stop_event.is_set():
-            target = self._target_for(runtime, plugin, team_id)
+            current_plugin = self.plugins.get(plugin.name, plugin)
+            delay = current_plugin.cycle_delay_sec if current_plugin.cycle_delay_sec is not None else float(self.cfg.farm.cycle_delay_sec)
+            delay = max(0.0, min(float(delay), 60.0))
+            timeout = max(0.1, float(current_plugin.timeout_sec or self.cfg.farm.plugin_timeout_sec))
+            target = self._target_for(runtime, current_plugin, team_id)
             if target is None:
+                try:
+                    await asyncio.wait_for(self._stop_event.wait(), timeout=0.5)
+                except asyncio.TimeoutError:
+                    pass
+                continue
+            if current_plugin.name in self._paused_plugins:
+                if self.telemetry is not None:
+                    self.telemetry.record_worker_run(
+                        service=current_plugin.name,
+                        team_id=target.team_id,
+                        team_name=target.team_name,
+                        host=target.host,
+                        status="paused",
+                    )
                 try:
                     await asyncio.wait_for(self._stop_event.wait(), timeout=0.5)
                 except asyncio.TimeoutError:
@@ -266,22 +347,51 @@ class Dispatcher:
             t0 = time.monotonic()
             try:
                 async with self._sem:
-                    await asyncio.wait_for(self._invoke_plugin(runtime, plugin, target), timeout=timeout)
+                    await asyncio.wait_for(self._invoke_plugin(runtime, current_plugin, target), timeout=timeout)
                 self._worker_error_counts[key] = 0
+                if self.telemetry is not None:
+                    self.telemetry.record_worker_run(
+                        service=current_plugin.name,
+                        team_id=target.team_id,
+                        team_name=target.team_name,
+                        host=target.host,
+                        status="ok",
+                        latency_ms=(time.monotonic() - t0) * 1000.0,
+                    )
             except asyncio.CancelledError:
                 raise
             except asyncio.TimeoutError:
                 n = self._worker_error_counts[key] + 1
                 self._worker_error_counts[key] = n
+                if self.telemetry is not None:
+                    self.telemetry.record_worker_run(
+                        service=current_plugin.name,
+                        team_id=target.team_id,
+                        team_name=target.team_name,
+                        host=target.host,
+                        status="timeout",
+                        latency_ms=(time.monotonic() - t0) * 1000.0,
+                        error=f"timeout after {timeout:.1f}s",
+                    )
                 if n <= 3 or n % 20 == 0:
-                    log.warning("%s %s timeout after %.1fs (%sx)", plugin.name, self._target_label(target), timeout, n)
+                    log.warning("%s %s timeout after %.1fs (%sx)", current_plugin.name, self._target_label(target), timeout, n)
             except Exception as exc:
                 n = self._worker_error_counts[key] + 1
                 self._worker_error_counts[key] = n
+                if self.telemetry is not None:
+                    self.telemetry.record_worker_run(
+                        service=current_plugin.name,
+                        team_id=target.team_id,
+                        team_name=target.team_name,
+                        host=target.host,
+                        status="error",
+                        latency_ms=(time.monotonic() - t0) * 1000.0,
+                        error=f"{type(exc).__name__}: {exc}",
+                    )
                 if n <= 3 or n % 20 == 0:
-                    log.warning("%s %s error: %s: %s", plugin.name, self._target_label(target), type(exc).__name__, exc)
+                    log.warning("%s %s error: %s: %s", current_plugin.name, self._target_label(target), type(exc).__name__, exc)
                 else:
-                    log.debug("%s %s error: %s", plugin.name, self._target_label(target), exc)
+                    log.debug("%s %s error: %s", current_plugin.name, self._target_label(target), exc)
             elapsed = time.monotonic() - t0
             wait = max(0.0, delay - elapsed)
             try:
@@ -333,6 +443,8 @@ class Dispatcher:
                 break
             s = self.submitter.stats()
             live_workers = sum(1 for t in self._workers.values() if not t.done())
+            if self.telemetry is not None:
+                self.telemetry.update_submitter_stats(s, live_workers=live_workers)
             log.info(
                 "STATUS workers=%d accepted=%d pending=%d rejected=%d seen=%d requests=%d",
                 live_workers, s["accepted"], s["pending"], s["rejected"], s["seen"], s["requests"],

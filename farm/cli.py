@@ -27,7 +27,10 @@ from .lab import minimal_config, prove_plugin
 from .plugins import find_plugin, load_plugins
 from .scaffold import scaffold_service
 from .submitter import Submitter
+from .telemetry import FarmTelemetry
+from . import tui
 from . import vm
+from . import web
 
 
 def _setup_logging(level: str = "INFO") -> None:
@@ -305,6 +308,24 @@ async def _farm_async(cfg: Any, args: argparse.Namespace) -> int:
         logging.getLogger("farm.cli").warning("adapter %s has no submission API; running in dry-run mode", adapter.kind)
     extractor = FlagExtractor.from_config(cfg.flags)
     http = _make_http_client()
+    mode = "dry-run" if effective_dry else "live"
+    telemetry = FarmTelemetry(
+        mode=mode,
+        event_name=str(cfg.name or "ctf-ad-farm"),
+        acs_kind=str(getattr(adapter, "kind", "auto")),
+    )
+
+    def _on_submit_event(ev: dict[str, Any]) -> None:
+        telemetry.record_submission(
+            status=str(ev.get("status") or "unknown"),
+            flag_tag=str(ev.get("flag_tag") or ""),
+            service=str(ev.get("service") or ""),
+            target=str(ev.get("target") or ""),
+            message=str(ev.get("message") or ""),
+            attempts=int(ev.get("attempts") or 0),
+            ts=float(ev.get("ts") or time.time()),
+        )
+
     submitter = Submitter(
         adapter,
         rate_limit_rps=cfg.farm.submit_rate_limit_rps,
@@ -315,8 +336,27 @@ async def _farm_async(cfg: Any, args: argparse.Namespace) -> int:
         dry_run=effective_dry,
         journal_path=WORKSPACE / "team_state" / "submissions.jsonl",
         logger=logging.getLogger("farm.submitter"),
+        on_event=_on_submit_event,
     )
-    dispatcher = Dispatcher(cfg, adapter, plugins_result.plugins, submitter, http, extractor, dry_run=effective_dry, once=args.once)
+    dispatcher = Dispatcher(
+        cfg,
+        adapter,
+        plugins_result.plugins,
+        submitter,
+        http,
+        extractor,
+        dry_run=effective_dry,
+        once=args.once,
+        telemetry=telemetry,
+    )
+    ui_stop = asyncio.Event()
+    ui_task: asyncio.Task[Any] | None = None
+    if getattr(args, "ui", False):
+        app = web.create_app(telemetry, dispatcher=dispatcher, submitter=submitter, extractor=extractor)
+        ui_host = str(args.ui_host)
+        ui_port = int(args.ui_port)
+        logging.getLogger("farm.cli").info("Web Dashboard: http://%s:%d", ui_host, ui_port)
+        ui_task = asyncio.create_task(web.run_embedded_server(app, host=ui_host, port=ui_port, stop_event=ui_stop))
     await submitter.start()
     rc = 0
     try:
@@ -329,6 +369,12 @@ async def _farm_async(cfg: Any, args: argparse.Namespace) -> int:
     except asyncio.CancelledError:
         await dispatcher.stop()
     finally:
+        ui_stop.set()
+        if ui_task is not None:
+            try:
+                await asyncio.wait_for(ui_task, timeout=3.0)
+            except Exception:
+                ui_task.cancel()
         try:
             await submitter.stop(drain=True)
         except Exception as exc:
@@ -336,6 +382,42 @@ async def _farm_async(cfg: Any, args: argparse.Namespace) -> int:
         await http.aclose()
         await adapter.close()
     return rc
+
+
+async def _cmd_ui_async(args: argparse.Namespace) -> int:
+    stop_event = asyncio.Event()
+    bg_task: asyncio.Task[Any] | None = None
+    demo_sim: web.DemoSimulator | None = None
+    if args.demo:
+        telemetry = FarmTelemetry(mode="demo", event_name="ctf-ad-farm (demo)", acs_kind="forcad")
+        demo_sim = web.DemoSimulator(telemetry)
+        bg_task = asyncio.create_task(demo_sim.run(stop_event))
+    else:
+        journal = Path(args.journal)
+        telemetry = FarmTelemetry(mode="journal", event_name=journal.name, acs_kind="log")
+        bg_task = asyncio.create_task(web.tail_journal(telemetry, journal, stop_event))
+
+    app = web.create_app(telemetry, demo_sim=demo_sim)
+    print(f"Dashboard running at http://{args.host}:{args.port} (mode={'demo' if args.demo else 'journal'})")
+    try:
+        await web.run_embedded_server(app, host=args.host, port=int(args.port), stop_event=stop_event)
+    finally:
+        stop_event.set()
+        if bg_task is not None:
+            bg_task.cancel()
+            await asyncio.gather(bg_task, return_exceptions=True)
+    return 0
+
+
+def cmd_ui(args: argparse.Namespace) -> int:
+    try:
+        return asyncio.run(_cmd_ui_async(args))
+    except KeyboardInterrupt:
+        return 0
+
+
+def cmd_watch(args: argparse.Namespace) -> int:
+    return tui.run_watch(Path(args.journal), once=args.once, refresh_sec=args.refresh)
 
 
 def cmd_farm(args: argparse.Namespace) -> int:
@@ -708,7 +790,23 @@ def build_parser() -> argparse.ArgumentParser:
     fr.add_argument("--log-level")
     fr.add_argument("--plugins-dir")
     fr.add_argument("--flush-timeout", type=float, default=30.0)
+    fr.add_argument("--ui", action="store_true", help="start embedded web dashboard")
+    fr.add_argument("--ui-host", default="127.0.0.1")
+    fr.add_argument("--ui-port", type=int, default=8765)
     fr.set_defaults(func=cmd_farm)
+
+    ui = sub.add_parser("ui", help="start standalone web dashboard (journal tail or --demo)")
+    ui.add_argument("--host", default="127.0.0.1")
+    ui.add_argument("--port", type=int, default=8765)
+    ui.add_argument("--demo", action="store_true", help="run with live simulated traffic")
+    ui.add_argument("--journal", default=str(WORKSPACE / "team_state" / "submissions.jsonl"))
+    ui.set_defaults(func=cmd_ui)
+
+    wt = sub.add_parser("watch", help="cross-platform Rich terminal monitor for submissions.jsonl")
+    wt.add_argument("--journal", default=str(WORKSPACE / "team_state" / "submissions.jsonl"))
+    wt.add_argument("--once", action="store_true")
+    wt.add_argument("--refresh", type=float, default=1.5)
+    wt.set_defaults(func=cmd_watch)
 
     # --------------------------------------------------------------- VirtualBox
     vm_root = sub.add_parser("vm", help="VirtualBox VM / network / SSH helpers (VBoxManage)")
