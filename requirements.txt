@@ -1,0 +1,48 @@
+# Runtime + exploitation toolkit for the CTF workspace.
+# Install inside .venv:  .venv\Scripts\python -m pip install -r requirements.txt
+
+# Async HTTP / APIs / ACS
+httpx[http2]>=0.28
+aiohttp>=3.11
+requests>=2.32
+pyyaml>=6.0
+orjson>=3.10
+rich>=13.9
+typer>=0.15
+python-dotenv>=1.0
+
+# Flags / crypto / JWT
+PyJWT[crypto]>=2.10
+cryptography>=44
+pycryptodome>=3.21
+dnspython>=2.7
+
+# Web / parsing
+beautifulsoup4>=4.12
+lxml>=5.3
+
+# Binary exploitation / networking
+pwntools>=4.15
+capstone>=5.0
+keystone-engine>=0.9.2
+unicorn>=2.1
+z3-solver>=4.13
+pefile>=2024.8.26
+ropgadget>=7.4
+pyelftools>=0.32
+grpcio>=1.68
+grpcio-tools>=1.68
+grpcio-reflection>=1.68
+msgpack>=1.1
+websockets>=14
+scapy>=2.6
+
+# Testing / tooling
+pytest>=8.3
+pytest-asyncio>=0.25
+ruff>=0.8
+psutil>=6.1
+
+# Mock server / local lab (also handy for diagnostics)
+fastapi>=0.115
+uvicorn>=0.32

@@ -1,0 +1,56 @@
+# Copy to config/event.yaml and fill in your event settings.
+# Never put real tokens in this file; use .env (gitignored) with ACS_TOKEN.
+
+name: "my-ad-ctf"
+
+# Our team id from the ACS team list. Never run live with the placeholder.
+team_id: "REPLACE_TEAM_ID"
+team_name: ""
+# Our team IP(s) from the ACS team list. Used to avoid attacking ourselves.
+own_ips: []
+# Optional CIDR for `farm scan` (only set if scanning is explicitly allowed).
+network_cidr:
+
+# Optional explicit team list (required for VolgaCTF, fallback for other ACS).
+# teams:
+#   - { id: "1", name: "Team 1", host: "10.10.1.2" }
+#   - { id: "2", name: "Team 2", host: "10.10.2.2" }
+teams: []
+
+# Optional service -> plugin mapping (if manifest.acs_name differs from ACS).
+# services:
+#   - name: my-service
+#     acs_name: my-service
+#     acs_id: "1"
+#     plugin: my-service
+#     port: 8080
+#     enabled: true
+#     options: {}
+
+acs:
+  # Supported: auto | forcad | hackerdom | volga | static
+  kind: auto
+  base_url: "http://10.10.0.2:8080"
+  # Set ACS_TOKEN=<team token> in .env; never commit it.
+  token: "${ACS_TOKEN}"
+  verify_tls: true
+  timeout_sec: 5
+
+flags:
+  # Additional regex patterns on top of built-in defaults (ForcAD, FLAG{...}, etc.).
+  patterns: []
+  only_custom_patterns: false
+
+farm:
+  cycle_delay_sec: 0.3
+  poll_interval_sec: 0.75
+  max_inflight: 64
+  plugin_timeout_sec: 8.0
+  submit_rate_limit_rps: 5.0
+  submit_concurrency: 4
+  # Max flags per batch request (e.g. ForcAD PUT /flags accepts up to 100).
+  submit_batch_size: 32
+  retry_max: 8
+  retry_base_sec: 0.25
+  log_level: INFO
+  status_every_sec: 5.0

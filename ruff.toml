@@ -1,0 +1,8 @@
+target-version = "py311"
+line-length = 130
+
+[lint]
+# Keep the default gate focused on real errors (syntax/names/unused imports).
+# CTF plugins intentionally catch broad exceptions around untrusted targets,
+# so the broader BLE/S rules are not part of this workspace's gate.
+select = ["E9", "F"]

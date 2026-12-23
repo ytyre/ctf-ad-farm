@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Secrets & local event config
+.env
+.env.*
+!.env.example
+config/event.yaml
+
+# Runtime state & event artifacts
+team_state/
+state/
+services/
+FINDINGS.md
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
