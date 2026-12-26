@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import csv
 import hashlib
+import io
 import json
 import threading
 import time
@@ -39,6 +41,7 @@ class FarmTelemetry:
         bucket_sec: int = 10,
         max_buckets: int = 30,
         max_events: int = 120,
+        round_sec: int = 60,
     ) -> None:
         self._lock = threading.Lock()
         self.mode = mode
@@ -46,15 +49,22 @@ class FarmTelemetry:
         self.acs_kind = acs_kind
         self.bucket_sec = max(1, int(bucket_sec))
         self.max_buckets = max(6, int(max_buckets))
+        self.round_sec = max(5, int(round_sec))
         self.started_at = time.time()
 
         self._services: dict[str, dict[str, Any]] = {}
         self._teams: dict[str, dict[str, Any]] = {}
         self._plugins: dict[str, dict[str, Any]] = {}
+        self._plugin_errors: dict[str, deque[dict[str, Any]]] = {}
         # matrix[service][team_id] = cell dict
         self._matrix: dict[str, dict[str, dict[str, Any]]] = {}
         self._buckets: dict[int, dict[str, int]] = {}
         self._events: deque[dict[str, Any]] = deque(maxlen=max_events)
+
+        self._acs_ok: bool = True
+        self._acs_last_poll_ts: float = 0.0
+        self._acs_last_error: str = ""
+        self._acs_poll_failures: int = 0
 
         self._accepted_total = 0
         self._rejected_total = 0
@@ -140,6 +150,7 @@ class FarmTelemetry:
         port: int | None = None,
         timeout_sec: float = 8.0,
         paused: bool = False,
+        kind: str = "python",
     ) -> None:
         with self._lock:
             existing = self._plugins.get(name)
@@ -150,6 +161,7 @@ class FarmTelemetry:
                     "port": port,
                     "timeout_sec": float(timeout_sec),
                     "paused": bool(paused),
+                    "kind": kind,
                     "runs": 0,
                     "flags_accepted": 0,
                     "errors": 0,
@@ -160,6 +172,23 @@ class FarmTelemetry:
                 existing["port"] = port if port is not None else existing["port"]
                 existing["timeout_sec"] = float(timeout_sec)
                 existing["paused"] = bool(paused)
+                existing["kind"] = kind
+
+    def record_acs_poll(self, ok: bool, error: str = "", *, ts: float | None = None) -> None:
+        now = time.time() if ts is None else ts
+        with self._lock:
+            self._acs_last_poll_ts = now
+            self._acs_ok = bool(ok)
+            if ok:
+                self._acs_poll_failures = 0
+                self._acs_last_error = ""
+            else:
+                self._acs_poll_failures += 1
+                self._acs_last_error = str(error)[:160]
+
+    def get_plugin_errors(self, name: str) -> list[dict[str, Any]]:
+        with self._lock:
+            return list(self._plugin_errors.get(name, ()))
 
     def set_plugin_paused(self, name: str, paused: bool) -> None:
         with self._lock:
@@ -214,6 +243,18 @@ class FarmTelemetry:
                 self._total_errors += 1
                 if plugin is not None:
                     plugin["errors"] += 1
+                err_buf = self._plugin_errors.setdefault(service, deque(maxlen=40))
+                err_buf.appendleft(
+                    {
+                        "ts": now,
+                        "time_str": datetime.fromtimestamp(now).strftime("%H:%M:%S"),
+                        "target": f"{team_id}@{host}" if host else str(team_id),
+                        "team_name": team_name or cell.get("team_name") or str(team_id),
+                        "status": status,
+                        "latency_ms": round(float(latency_ms), 1),
+                        "error": str(error)[:220],
+                    }
+                )
             elif status == "ok":
                 cell["consecutive_errors"] = 0
                 cell["last_error"] = ""
@@ -369,6 +410,16 @@ class FarmTelemetry:
             plugins = [dict(p) for p in sorted(self._plugins.values(), key=lambda x: x["name"])]
             total_decisions = self._accepted_total + self._rejected_total
             accept_rate = round((self._accepted_total / total_decisions) * 100.0, 1) if total_decisions else 100.0
+            active_cells = 0
+            ok_cells = 0
+            for svc_cells in self._matrix.values():
+                for cell in svc_cells.values():
+                    if cell["status"] != "idle":
+                        active_cells += 1
+                        if cell["status"] == "ok":
+                            ok_cells += 1
+            live_targets_pct = round((ok_cells / active_cells) * 100.0, 1) if active_cells else 100.0
+            round_remaining = self.round_sec - (int(now) % self.round_sec)
 
             return {
                 "meta": {
@@ -379,6 +430,14 @@ class FarmTelemetry:
                     "uptime_sec": int(uptime),
                     "now_ts": now,
                     "bucket_sec": self.bucket_sec,
+                    "round_sec": self.round_sec,
+                    "round_remaining_sec": round_remaining,
+                },
+                "acs": {
+                    "ok": self._acs_ok,
+                    "last_poll_ts": self._acs_last_poll_ts,
+                    "last_error": self._acs_last_error,
+                    "poll_failures": self._acs_poll_failures,
                 },
                 "kpis": {
                     "accepted": self._accepted_total,
@@ -389,6 +448,7 @@ class FarmTelemetry:
                     "requests": self._requests,
                     "flags_per_min": recent_accepted_1m,
                     "accept_rate": accept_rate,
+                    "live_targets_pct": live_targets_pct,
                     "active_workers": self._active_workers,
                     "total_errors": self._total_errors,
                 },
@@ -399,3 +459,43 @@ class FarmTelemetry:
                 "plugins": plugins,
                 "events": list(self._events),
             }
+
+    def export_csv(self) -> str:
+        """Export the Service x Team attack matrix as CSV."""
+        buf = io.StringIO()
+        writer = csv.writer(buf)
+        writer.writerow(
+            [
+                "service",
+                "team_id",
+                "team_name",
+                "host",
+                "status",
+                "flags_accepted",
+                "flags_rejected",
+                "runs",
+                "errors",
+                "last_latency_ms",
+                "last_error",
+            ]
+        )
+        with self._lock:
+            for svc in sorted(self._matrix.keys()):
+                for tid in sorted(self._matrix[svc].keys()):
+                    c = self._matrix[svc][tid]
+                    writer.writerow(
+                        [
+                            svc,
+                            c["team_id"],
+                            c["team_name"],
+                            c["host"],
+                            c["status"],
+                            c["flags_accepted"],
+                            c["flags_rejected"],
+                            c["runs"],
+                            c["errors"],
+                            c["last_latency_ms"],
+                            c["last_error"],
+                        ]
+                    )
+        return buf.getvalue()

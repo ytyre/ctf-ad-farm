@@ -120,10 +120,36 @@ class Dispatcher:
                 port=updated.port,
                 timeout_sec=updated.timeout_sec,
                 paused=self.is_plugin_paused(name),
+                kind=updated.kind,
             )
             self.telemetry.mark_plugin_reloaded(name)
         log.info("plugin %s RELOADED from %s", name, updated.directory)
         return True, f"reloaded {name}"
+
+    def add_or_reload_plugin(self, slug: str, plugin_dir: Any) -> tuple[bool, str]:
+        """Load a newly created plugin or hot-reload an existing one."""
+        if slug in self.plugins:
+            return self.reload_plugin(slug)
+        try:
+            loaded = load_plugin_dir(plugin_dir)
+        except Exception as exc:
+            return False, f"load failed: {type(exc).__name__}: {exc}"
+        self.plugins[slug] = loaded
+        chosen = ServiceRecord(id=loaded.acs_name, name=loaded.acs_name)
+        rt = _Runtime(service=chosen, plugins=[loaded])
+        self._runtimes.append(rt)
+        if self.telemetry is not None:
+            self.telemetry.register_service(loaded.name, acs_name=chosen.name, acs_id=str(chosen.id))
+            self.telemetry.register_plugin(
+                loaded.name,
+                acs_name=chosen.name,
+                port=loaded.port,
+                timeout_sec=loaded.timeout_sec,
+                paused=False,
+                kind=loaded.kind,
+            )
+        log.info("plugin %s ADDED from %s", slug, plugin_dir)
+        return True, f"added {slug}"
 
     # ------------------------------------------------------------------ setup
     async def _load_teams(self) -> dict[str, TeamRecord]:
@@ -210,6 +236,7 @@ class Dispatcher:
                     port=self._effective_port(runtime, plugin),
                     timeout_sec=plugin.timeout_sec,
                     paused=self.is_plugin_paused(plugin.name),
+                    kind=plugin.kind,
                 )
         self._runtimes = list(groups.values())
         return self._runtimes
@@ -224,11 +251,15 @@ class Dispatcher:
             bindings = await self.adapter.fetch_bindings(runtime.service)
             runtime.bindings = self._binding_map(bindings)
             runtime.poll_failures = 0
+            if self.telemetry is not None:
+                self.telemetry.record_acs_poll(True)
             return True
         except asyncio.CancelledError:
             raise
         except Exception as exc:
             runtime.poll_failures += 1
+            if self.telemetry is not None:
+                self.telemetry.record_acs_poll(False, f"{runtime.service.name}: {exc}")
             log.warning("poll %s failed (%sx): %s", runtime.service.name, runtime.poll_failures, exc)
             return False
 

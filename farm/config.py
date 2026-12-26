@@ -100,6 +100,7 @@ class FarmTuning:
     retry_base_sec: float = 0.25
     log_level: str = "INFO"
     status_every_sec: float = 15.0
+    round_sec: int = 60
 
 
 @dataclass(slots=True)
@@ -227,6 +228,7 @@ def load_config(path: str | os.PathLike[str] | None = None, *, use_env: bool = T
         retry_base_sec=float(ft_raw.get("retry_base_sec", 0.25)),
         log_level=str(ft_raw.get("log_level", "INFO")),
         status_every_sec=float(ft_raw.get("status_every_sec", 15.0)),
+        round_sec=max(5, int(ft_raw.get("round_sec", 60))),
     )
 
     return EventConfig(

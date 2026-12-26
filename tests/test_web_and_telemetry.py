@@ -13,7 +13,7 @@ from farm.acs.static import StaticAcs
 from farm.config import EventConfig
 from farm.dispatcher import Dispatcher
 from farm.flags import FlagExtractor
-from farm.plugins import LoadedPlugin
+from farm.plugins import LoadedPlugin, load_plugin_dir, save_plugin_files, test_plugin_once as run_plugin_test
 from farm.models import PluginInfo
 from farm.submitter import Submitter
 from farm.telemetry import FarmTelemetry, mask_flag
@@ -122,6 +122,87 @@ async def test_web_dashboard_api() -> None:
 
         r_404 = await client.post("/api/plugins/does-not-exist/toggle")
         assert r_404.status_code == 404
+
+        # Script Studio: get source, create new, reject syntax error, test run
+        r_src = await client.get("/api/plugins/auth-vault/source")
+        assert r_src.status_code == 200
+        assert r_src.json()["kind"] == "python"
+
+        r_bad = await client.post(
+            "/api/plugins",
+            json={"name": "broken", "kind": "python", "code": "def bad(:\n    pass"},
+        )
+        assert r_bad.status_code == 400
+        assert "SyntaxError" in r_bad.json()["detail"]
+
+        r_new = await client.post(
+            "/api/plugins",
+            json={
+                "name": "custom-bash",
+                "acs_name": "Custom",
+                "port": 9090,
+                "kind": "script",
+                "filename": "run.py",
+                "code": "print('FLAG{custom_123456}')\n",
+            },
+        )
+        assert r_new.status_code == 200
+        assert r_new.json()["name"] == "custom-bash"
+
+        r_test = await client.post("/api/plugins/custom-bash/test", json={"host": "10.10.1.2"})
+        assert r_test.status_code == 200
+        assert r_test.json()["ok"] is True
+        assert r_test.json()["flags_count"] == 1
+
+        # Error log & Exports
+        r_errs = await client.get("/api/plugins/med-grpc/errors")
+        assert r_errs.status_code == 200
+        assert "errors" in r_errs.json()
+
+        r_json = await client.get("/api/export?format=json")
+        assert r_json.status_code == 200
+        assert "application/json" in r_json.headers["content-type"]
+
+        r_csv = await client.get("/api/export?format=csv")
+        assert r_csv.status_code == 200
+        assert "service,team_id,team_name" in r_csv.text
+
+
+@pytest.mark.asyncio
+async def test_external_script_runner_and_telemetry_health(tmp_path: Path) -> None:
+    slug, pdir = save_plugin_files(
+        tmp_path,
+        name="ext-demo",
+        acs_name="ExtDemo",
+        port=9009,
+        kind="script",
+        filename="run.py",
+        code=(
+            "import os, sys\n"
+            "print('host=' + sys.argv[1] + ' port=' + sys.argv[2])\n"
+            "print('FLAG{script_runner_verified_123}')\n"
+        ),
+    )
+    assert slug == "ext-demo"
+    plugin = load_plugin_dir(pdir)
+    assert plugin.kind == "script"
+
+    res = await run_plugin_test(plugin, host="10.9.9.9", port=9009, timeout_sec=5.0)
+    assert res["ok"] is True, res
+    assert res["flags_count"] == 1
+    assert "host=10.9.9.9 port=9009" in res["stdout"]
+
+    tel = FarmTelemetry(mode="live", round_sec=60)
+    tel.record_acs_poll(False, "HTTP 503")
+    snap = tel.snapshot()
+    assert snap["acs"]["ok"] is False
+    assert snap["acs"]["poll_failures"] == 1
+    assert 1 <= snap["meta"]["round_remaining_sec"] <= 60
+    tel.record_acs_poll(True)
+    assert tel.snapshot()["acs"]["ok"] is True
+    tel.record_worker_run(service="ext-demo", team_id="1", status="timeout", latency_ms=8000.0, error="timeout")
+    assert len(tel.get_plugin_errors("ext-demo")) == 1
+    assert "ext-demo" in tel.export_csv()
 
 
 def test_tui_render_dashboard() -> None:

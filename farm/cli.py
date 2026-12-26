@@ -313,6 +313,7 @@ async def _farm_async(cfg: Any, args: argparse.Namespace) -> int:
         mode=mode,
         event_name=str(cfg.name or "ctf-ad-farm"),
         acs_kind=str(getattr(adapter, "kind", "auto")),
+        round_sec=int(getattr(cfg.farm, "round_sec", 60)),
     )
 
     def _on_submit_event(ev: dict[str, Any]) -> None:

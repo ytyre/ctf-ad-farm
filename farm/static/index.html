@@ -71,7 +71,6 @@
       overflow-x: hidden;
     }
 
-    /* Subtle ambient HEX emblem texture across the viewport background */
     body::before {
       content: "";
       position: fixed;
@@ -84,10 +83,7 @@
       mask-image: radial-gradient(circle at 72% 28%, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.28) 58%, transparent 92%);
       -webkit-mask-image: radial-gradient(circle at 72% 28%, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.28) 58%, transparent 92%);
     }
-    body.light::before {
-      opacity: 0.04;
-      filter: saturate(0.75);
-    }
+    body.light::before { opacity: 0.04; filter: saturate(0.75); }
 
     .shell {
       position: relative;
@@ -105,15 +101,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      height: 58px;
+      gap: 12px;
+      min-height: 58px;
+      padding: 8px 0;
       flex-wrap: wrap;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-title {
       font-family: Georgia, serif;
       font-weight: 700;
@@ -123,28 +116,18 @@
       align-items: center;
       gap: 7px;
     }
-    .brand-title i {
-      font-style: normal;
-      font-family: var(--mono);
-      font-size: 22px;
-      color: var(--ok);
-    }
-    .header-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .brand-title i { font-style: normal; font-family: var(--mono); font-size: 22px; color: var(--ok); }
+    .header-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 9px;
+      padding: 4px 8px;
       border-radius: 2px;
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
       border: 1px solid var(--line);
@@ -153,7 +136,7 @@
     .badge.demo { color: var(--ok); border-color: rgba(145, 66, 238, 0.45); background: var(--violet-soft); }
     .badge.live { color: var(--emerald); border-color: rgba(88, 222, 192, 0.45); background: var(--emerald-soft); }
     .badge.dry-run { color: var(--amber); border-color: rgba(245, 185, 107, 0.45); background: var(--amber-soft); }
-    .badge.journal { color: var(--ok); border-color: var(--line-strong); }
+    .badge.err { color: var(--bad); border-color: rgba(255, 140, 128, 0.5); background: var(--bad-soft); }
     .dot {
       width: 6px;
       height: 6px;
@@ -174,7 +157,7 @@
       overflow: hidden;
       background: linear-gradient(112deg, #170d25, #080809 52%);
       color: #eeeaf2;
-      padding: 24px 3.2%;
+      padding: 20px 3%;
       border: 1px solid #493361;
       clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
     }
@@ -194,51 +177,55 @@
       mask-image: linear-gradient(90deg, transparent, #000 30%);
       -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%);
     }
-    .cover-kicker {
-      letter-spacing: 3.5px;
-      font-size: 11px;
-      color: #c39bff;
-      font-family: var(--mono);
-    }
-    .cover-kicker::before {
-      content: ">_ ";
-      color: #ac5eff;
-      font-weight: 700;
-    }
+    .cover-kicker { letter-spacing: 3.5px; font-size: 11px; color: #c39bff; font-family: var(--mono); }
+    .cover-kicker::before { content: ">_ "; color: #ac5eff; font-weight: 700; }
     .cover h1 {
       font-family: var(--sans);
       font-weight: 600;
-      font-size: clamp(26px, 3.1vw, 42px);
+      font-size: clamp(26px, 3vw, 40px);
       line-height: 1.08;
       letter-spacing: -0.05em;
-      margin: 10px 0 8px;
+      margin: 8px 0 6px;
       color: #f3effa;
     }
-    .cover p {
-      margin: 0;
-      color: #b9b3c4;
-      font-size: 12px;
-      max-width: 56%;
+    .cover p { margin: 0; color: #b9b3c4; font-size: 11.5px; max-width: 56%; }
+    .round-bar-wrap {
+      margin-top: 12px;
+      width: 240px;
+      max-width: 55%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    .cover::after {
-      content: "";
-      display: block;
-      margin-top: 16px;
-      width: 128px;
-      height: 4px;
-      background: linear-gradient(90deg, #9838ff 55%, transparent 55% 61%, #e0d9eb 61% 78%, transparent 78% 84%, #9838ff 84%);
-      box-shadow: 18px 6px rgba(121, 43, 232, 0.36);
+    .round-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #c39bff;
+      letter-spacing: 0.08em;
+    }
+    .round-track {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .round-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #9838ff, #58dec0);
+      transition: width 0.5s linear;
     }
 
     /* Buttons & Inputs */
-    button, select {
+    button, select, input, textarea {
       font-family: var(--mono);
       font-size: 11px;
       color: var(--ink);
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 2px;
-      padding: 6px 11px;
+    }
+    button, select {
+      padding: 5px 10px;
       cursor: pointer;
       transition: border-color 0.15s, background 0.15s, color 0.15s;
     }
@@ -247,26 +234,50 @@
     button.active { border-color: var(--ok); background: var(--violet-soft); color: var(--ok); }
     button.btn-primary {
       border-color: var(--violet);
-      background: rgba(145, 66, 238, 0.22);
+      background: rgba(145, 66, 238, 0.24);
       color: var(--ok);
       font-weight: 700;
     }
-    button.btn-primary:hover { background: rgba(145, 66, 238, 0.35); }
+    button.btn-primary:hover { background: rgba(145, 66, 238, 0.38); }
+    button.btn-emerald {
+      border-color: rgba(88, 222, 192, 0.55);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-weight: 700;
+    }
     button.btn-pause:hover { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
     button.btn-resume { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
+    button.link-err {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      font-size: 10.5px;
+      cursor: pointer;
+      text-decoration: underline dotted;
+    }
+    button.link-err:hover { background: transparent; color: var(--bad); }
+    a.export-link {
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      border-radius: 2px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    a.export-link:hover { border-color: var(--ok); color: var(--ok); background: var(--violet-soft); }
 
     /* KPI Strip */
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 10px;
-    }
+    .kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
     .kpi {
       position: relative;
       background: linear-gradient(120deg, rgba(173, 117, 255, 0.045), transparent 55%), var(--panel);
       border: 1px solid var(--line);
       border-radius: 2px;
-      padding: 12px 14px;
+      padding: 11px 13px;
       display: flex;
       flex-direction: column;
       gap: 3px;
@@ -275,41 +286,25 @@
       content: "";
       position: absolute;
       top: -1px;
-      left: 14px;
+      left: 13px;
       width: 32px;
       height: 2px;
       background: var(--accent, var(--violet));
     }
-    .kpi .label {
-      font-size: 10px;
-      color: var(--muted);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
+    .kpi .label { font-size: 10px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
     .kpi .value {
       font-family: var(--sans);
-      font-size: 30px;
+      font-size: 28px;
       font-weight: 500;
       letter-spacing: -1px;
       font-variant-numeric: tabular-nums;
       line-height: 1.15;
     }
-    .kpi .hint {
-      font-size: 10.5px;
-      color: var(--dim);
-    }
+    .kpi .hint { font-size: 10.5px; color: var(--dim); }
 
     /* Layout Grids */
-    .grid-top {
-      display: grid;
-      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
-      gap: 12px;
-    }
-    .grid-bottom {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr);
-      gap: 12px;
-    }
+    .grid-top { display: grid; grid-template-columns: minmax(0, 1.48fr) minmax(360px, 1fr); gap: 12px; }
+    .grid-bottom { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(360px, 1fr); gap: 12px; }
 
     /* Panels */
     .panel {
@@ -324,98 +319,62 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 9px 14px;
+      gap: 8px;
+      padding: 8px 13px;
       border-bottom: 1px solid var(--line);
       background: rgba(145, 66, 238, 0.04);
       flex-wrap: wrap;
     }
-    .panel-head h2 {
-      margin: 0;
-      font-family: var(--sans);
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-    .panel-head h2::before {
-      content: "// ";
-      color: var(--violet);
-      font-family: var(--mono);
-    }
-    .panel-head .meta {
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .panel-body { padding: 11px 14px; }
+    .panel-head h2 { margin: 0; font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--ink); }
+    .panel-head h2::before { content: "// "; color: var(--violet); font-family: var(--mono); }
+    .panel-head .meta { font-size: 11px; color: var(--muted); }
+    .panel-body { padding: 10px 13px; }
 
     /* Chart */
-    .chart-wrap { width: 100%; height: 172px; position: relative; }
+    .chart-wrap { width: 100%; height: 174px; position: relative; }
     .chart-wrap svg { width: 100%; height: 100%; display: block; }
-    .legend {
-      display: flex;
-      gap: 12px;
-      font-size: 11px;
-      color: var(--muted);
-    }
+    .legend { display: flex; gap: 12px; font-size: 11px; color: var(--muted); }
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
     .swatch { width: 8px; height: 8px; display: inline-block; }
 
     /* Plugins Control */
-    .plugin-list { display: flex; flex-direction: column; gap: 7px; }
+    .plugin-list { display: flex; flex-direction: column; gap: 6px; max-height: 215px; overflow-y: auto; }
     .plugin-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
-      padding: 8px 10px;
+      padding: 7px 10px;
       border: 1px solid var(--line);
       background: var(--panel-2);
       border-radius: 2px;
     }
     .plugin-row.paused { opacity: 0.72; border-color: rgba(245, 185, 107, 0.45); }
-    .plugin-name {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-weight: 700;
-      font-size: 12px;
+    .plugin-name { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12px; flex-wrap: wrap; }
+    .kind-tag {
+      font-size: 9px;
+      padding: 1px 4px;
+      border: 1px solid var(--line-strong);
+      color: var(--ok);
+      background: var(--violet-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
-    .plugin-stats {
-      margin-top: 2px;
-      font-size: 10.5px;
-      color: var(--muted);
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .plugin-actions { display: flex; gap: 6px; }
+    .kind-tag.script { border-color: rgba(88, 222, 192, 0.45); color: var(--emerald); background: var(--emerald-soft); }
+    .plugin-stats { margin-top: 2px; font-size: 10.5px; color: var(--muted); display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+    .plugin-actions { display: flex; gap: 4px; }
+    .plugin-actions button { padding: 4px 7px; font-size: 10.5px; }
 
-    /* Interactive Attack Matrix */
+    /* Interactive Matrix */
     .matrix-scroll { overflow-x: auto; }
-    table.matrix {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 5px;
-      font-size: 11px;
-    }
-    table.matrix th {
-      color: var(--muted);
-      font-weight: 600;
-      padding: 4px 5px;
-      text-align: center;
-      white-space: nowrap;
-    }
-    table.matrix th.svc-col { text-align: left; min-width: 96px; }
-    table.matrix td.svc-name {
-      font-weight: 700;
-      color: var(--ink);
-      padding: 4px 6px;
-      white-space: nowrap;
-    }
+    table.matrix { width: 100%; border-collapse: separate; border-spacing: 5px; font-size: 11px; }
+    table.matrix th { color: var(--muted); font-weight: 600; padding: 4px 5px; text-align: center; white-space: nowrap; }
+    table.matrix th.svc-col { text-align: left; min-width: 94px; }
+    table.matrix td.svc-name { font-weight: 700; color: var(--ink); padding: 4px 6px; white-space: nowrap; }
     table.matrix td { padding: 0; }
     table.matrix td button.cell {
       width: 100%;
-      min-width: 62px;
+      min-width: 60px;
       padding: 6px 4px;
       border-radius: 2px;
       border: 1px solid transparent;
@@ -427,10 +386,7 @@
       gap: 1px;
     }
     table.matrix td button.cell:hover,
-    table.matrix td button.cell.active {
-      border-color: var(--ok);
-      box-shadow: 0 0 0 1px rgba(189, 145, 255, 0.35);
-    }
+    table.matrix td button.cell.active { border-color: var(--ok); box-shadow: 0 0 0 1px rgba(189, 145, 255, 0.35); }
     .cell .cnt { font-weight: 700; font-size: 12px; }
     .cell .lat { font-size: 9.5px; opacity: 0.78; }
     .cell.ok-hi { background: rgba(153, 75, 255, 0.34); color: var(--ink); }
@@ -444,68 +400,117 @@
     body.light .cell.ok-mid { background: rgba(123, 47, 214, 0.17); color: #1b0c33; }
     body.light .cell.ok-low { background: rgba(123, 47, 214, 0.09); color: #3d2a5c; }
 
-    #slice {
-      color: var(--ok);
-      font-size: 11px;
-      margin-top: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    #slice { color: var(--ok); font-size: 11px; margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
     /* Live Feed */
     .filters { display: flex; gap: 4px; flex-wrap: wrap; }
-    .feed {
-      max-height: 224px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-size: 11px;
-    }
+    .feed { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
     .feed-row {
       display: grid;
-      grid-template-columns: 60px 70px 84px 92px 100px minmax(0, 1fr);
-      gap: 7px;
+      grid-template-columns: 60px 70px 84px 90px 98px minmax(0, 1fr);
+      gap: 6px;
       align-items: center;
       padding: 5px 7px;
       border-top: 1px solid var(--line);
     }
     .feed-row:hover { background: rgba(145, 66, 238, 0.08); }
-    .pill {
-      display: inline-block;
-      text-align: center;
-      padding: 1px 5px;
-      border-radius: 2px;
-      font-size: 9.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
+    .pill { display: inline-block; text-align: center; padding: 1px 5px; border-radius: 2px; font-size: 9.5px; font-weight: 700; text-transform: uppercase; }
     .pill.accepted { background: var(--violet-soft); color: var(--ok); }
-    .pill.rejected { background: var(--bad-soft); color: var(--bad); }
-    .pill.dry-run { background: var(--amber-soft); color: var(--amber); }
+    .pill.rejected, .pill.error { background: var(--bad-soft); color: var(--bad); }
+    .pill.dry-run, .pill.timeout { background: var(--amber-soft); color: var(--amber); }
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .submit-bar {
+    .submit-bar { display: flex; gap: 8px; padding: 9px 12px; border-top: 1px solid var(--line); background: rgba(145, 66, 238, 0.04); }
+    .submit-bar input { flex: 1; background: var(--bg); padding: 6px 10px; font-size: 12px; outline: none; }
+    .submit-bar input:focus { border-color: var(--ok); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(5, 4, 8, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(940px, 100%);
+      max-height: 90vh;
+      background: var(--panel);
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      background: linear-gradient(90deg, rgba(145, 66, 238, 0.16), transparent 60%);
+      border-bottom: 1px solid var(--line);
+    }
+    .modal-head h3 { margin: 0; font-family: var(--sans); font-size: 15px; }
+    .modal-head h3::before { content: "// "; color: var(--violet); font-family: var(--mono); }
+    .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; }
+    .form-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .field input, .field select { padding: 6px 8px; background: var(--bg); outline: none; }
+    .field input:focus, .field select:focus, textarea.code-editor:focus { border-color: var(--ok); }
+    textarea.code-editor {
+      width: 100%;
+      min-height: 240px;
+      resize: vertical;
+      background: #070709;
+      color: #ede9f5;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      tab-size: 4;
+      outline: none;
+    }
+    .test-bar {
       display: flex;
       gap: 8px;
-      padding: 9px 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 9px 11px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+    }
+    .test-bar input { flex: 1; min-width: 160px; padding: 5px 8px; background: var(--bg); }
+    .console-out {
+      background: #060608;
+      border: 1px solid var(--line);
+      padding: 9px 11px;
+      font-size: 11px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      max-height: 160px;
+      overflow-y: auto;
+      display: none;
+    }
+    .console-out.show { display: block; }
+    .modal-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
       border-top: 1px solid var(--line);
       background: rgba(145, 66, 238, 0.04);
     }
-    .submit-bar input {
-      flex: 1;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 2px;
-      padding: 6px 10px;
-      color: var(--ink);
-      font-family: var(--mono);
-      font-size: 12px;
-      outline: none;
-    }
-    .submit-bar input:focus { border-color: var(--ok); }
+
+    .err-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .err-table th { text-align: left; color: var(--muted); border-bottom: 1px solid var(--line); padding: 6px; font-weight: 600; }
+    .err-table td { border-bottom: 1px solid rgba(48, 45, 55, 0.5); padding: 6px; vertical-align: top; }
 
     .toast {
       position: fixed;
@@ -523,7 +528,7 @@
       transform: translateY(8px);
       pointer-events: none;
       transition: opacity 0.18s, transform 0.18s;
-      z-index: 99;
+      z-index: 200;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
     .empty { color: var(--dim); padding: 14px 4px; text-align: center; }
@@ -531,6 +536,7 @@
     @media (max-width: 1120px) {
       .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .grid-top, .grid-bottom { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 720px) {
       .cover img { width: 62%; mask-image: linear-gradient(90deg, transparent, #000 62%); }
@@ -549,9 +555,13 @@
       </div>
       <div class="header-meta">
         <span class="badge" id="mode-badge"><span class="dot pulse"></span><span id="mode-text">—</span></span>
-        <span class="badge" id="acs-badge">ACS: —</span>
+        <span class="badge live" id="acs-health-badge"><span class="dot" id="acs-dot"></span><span id="acs-badge">ACS OK</span></span>
+        <span class="badge" id="targets-up-badge">TARGETS UP —</span>
         <span class="badge" id="sse-badge"><span class="dot pulse" style="color:var(--emerald)"></span><span id="sse-text">CONNECTING</span></span>
         <span class="badge" id="uptime-badge">UP 00:00:00</span>
+        <a class="export-link" href="/api/export?format=json" download>JSON</a>
+        <a class="export-link" href="/api/export?format=csv" download>CSV</a>
+        <button id="lang-btn" type="button" title="Switch language">EN</button>
         <button id="theme-btn" type="button">Светлая тема</button>
       </div>
     </header>
@@ -561,48 +571,55 @@
       <div class="cover-kicker">CTF TEAM / 48 45 58</div>
       <h1>AD Flag Farm</h1>
       <p id="event-sub">Инициализация телеметрии · Attack-Defense Ops</p>
+      <div class="round-bar-wrap">
+        <div class="round-bar-meta">
+          <span id="round-label">ROUND TICK</span>
+          <span id="round-timer">--s</span>
+        </div>
+        <div class="round-track"><div class="round-fill" id="round-fill" style="width:0%"></div></div>
+      </div>
     </div>
 
     <section class="kpis">
       <div class="kpi" style="--accent:var(--violet)">
-        <div class="label">Accepted Flags</div>
+        <div class="label" id="lbl-accepted">Accepted Flags</div>
         <div class="value" id="kpi-accepted" style="color:var(--ok)">0</div>
         <div class="hint" id="kpi-seen">seen: 0</div>
       </div>
       <div class="kpi" style="--accent:var(--emerald)">
-        <div class="label">Throughput</div>
+        <div class="label" id="lbl-throughput">Throughput</div>
         <div class="value" id="kpi-fpm" style="color:var(--emerald)">0</div>
-        <div class="hint">flags / min</div>
+        <div class="hint" id="lbl-fpm">flags / min</div>
       </div>
       <div class="kpi" style="--accent:var(--bad)">
-        <div class="label">Rejected</div>
+        <div class="label" id="lbl-rejected">Rejected</div>
         <div class="value" id="kpi-rejected" style="color:var(--bad)">0</div>
         <div class="hint" id="kpi-rate">accept rate: 100%</div>
       </div>
       <div class="kpi" style="--accent:var(--violet)">
-        <div class="label">Active Workers</div>
+        <div class="label" id="lbl-workers">Active Workers</div>
         <div class="value" id="kpi-workers">0</div>
         <div class="hint" id="kpi-errors">errors: 0</div>
       </div>
       <div class="kpi" style="--accent:var(--amber)">
-        <div class="label">Queue / Pending</div>
+        <div class="label" id="lbl-pending">Queue / Pending</div>
         <div class="value" id="kpi-pending" style="color:var(--amber)">0</div>
         <div class="hint" id="kpi-dry">dry-run: 0</div>
       </div>
       <div class="kpi" style="--accent:var(--ok)">
-        <div class="label">ACS Requests</div>
+        <div class="label" id="lbl-requests">ACS Requests</div>
         <div class="value" id="kpi-requests">0</div>
-        <div class="hint">batched HTTP</div>
+        <div class="hint" id="lbl-batched">batched HTTP</div>
       </div>
     </section>
 
     <section class="grid-top">
       <div class="panel">
         <div class="panel-head">
-          <h2>Flag Throughput (10s)</h2>
+          <h2 id="hdr-chart">График флагов (10 с)</h2>
           <div class="legend">
-            <span><i class="swatch" style="background:var(--violet)"></i>Accepted</span>
-            <span><i class="swatch" style="background:var(--bad)"></i>Rejected</span>
+            <span><i class="swatch" style="background:var(--violet)"></i><span id="leg-acc">Принято</span></span>
+            <span><i class="swatch" style="background:var(--bad)"></i><span id="leg-rej">Отклонено</span></span>
             <span><i class="swatch" style="background:var(--amber)"></i>Dry-run</span>
           </div>
         </div>
@@ -613,12 +630,15 @@
 
       <div class="panel">
         <div class="panel-head">
-          <h2>Plugins Control</h2>
-          <span class="meta" id="plugins-meta">0 loaded</span>
+          <h2 id="hdr-plugins">Управление плагинами</h2>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="meta" id="plugins-meta">0 загружено</span>
+            <button type="button" class="btn-primary" id="new-plugin-btn">+ Новый скрипт</button>
+          </div>
         </div>
         <div class="panel-body">
           <div class="plugin-list" id="plugin-list">
-            <div class="empty">No plugins registered yet</div>
+            <div class="empty">Плагины не загружены</div>
           </div>
         </div>
       </div>
@@ -627,12 +647,12 @@
     <section class="grid-bottom">
       <div class="panel">
         <div class="panel-head">
-          <h2>Service × Team Matrix</h2>
-          <span class="meta" id="matrix-meta">flags / latency</span>
+          <h2 id="hdr-matrix">Матрица атак: сервис × команда</h2>
+          <span class="meta" id="matrix-meta">флаги / задержка</span>
         </div>
         <div class="panel-body">
           <div class="matrix-scroll" id="matrix-wrap">
-            <div class="empty">Waiting for worker telemetry…</div>
+            <div class="empty">Ожидание телеметрии…</div>
           </div>
           <div id="slice">
             <span id="slice-text">Кликните по ячейке, чтобы отфильтровать журнал событий</span>
@@ -643,25 +663,92 @@
 
       <div class="panel">
         <div class="panel-head">
-          <h2>Live Submissions Feed</h2>
+          <h2 id="hdr-feed">Журнал отправок</h2>
           <div class="filters">
-            <button data-filter="all" class="active">All</button>
-            <button data-filter="accepted">Accepted</button>
-            <button data-filter="rejected">Rejected</button>
+            <button data-filter="all" id="flt-all" class="active">Все</button>
+            <button data-filter="accepted" id="flt-acc">Принято</button>
+            <button data-filter="rejected" id="flt-rej">Отклонено</button>
             <button data-filter="dry-run">Dry-run</button>
           </div>
         </div>
         <div class="panel-body" style="padding:6px 10px;">
           <div class="feed" id="feed">
-            <div class="empty">No submissions yet</div>
+            <div class="empty">Отправок пока нет</div>
           </div>
         </div>
         <form class="submit-bar" id="submit-form">
           <input id="submit-input" type="text" placeholder="Ручная сдача: FLAG{...} или ForcAD flag..." autocomplete="off" />
-          <button type="submit" class="btn-primary">Submit</button>
+          <button type="submit" class="btn-primary" id="submit-btn">Сдать</button>
         </form>
       </div>
     </section>
+  </div>
+
+  <!-- HEX Script Studio Modal -->
+  <div class="modal-backdrop" id="studio-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="studio-title">Редактор скриптов</h3>
+        <button type="button" id="studio-close-btn" onclick="closeStudio()">Закрыть</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label id="st-lbl-name">Slug / Имя</label>
+            <input id="st-name" type="text" placeholder="my-service" />
+          </div>
+          <div class="field">
+            <label id="st-lbl-acs">Сервис ACS</label>
+            <input id="st-acs" type="text" placeholder="MyService" />
+          </div>
+          <div class="field">
+            <label id="st-lbl-port">Порт</label>
+            <input id="st-port" type="number" placeholder="8080" />
+          </div>
+          <div class="field">
+            <label id="st-lbl-kind">Тип запуска</label>
+            <select id="st-kind">
+              <option value="python" id="st-opt-py">Python-плагин (exploit.py)</option>
+              <option value="script" id="st-opt-sh">Внешний скрипт (stdout)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="st-lbl-file">Имя файла</label>
+            <input id="st-file" type="text" value="exploit.py" />
+          </div>
+        </div>
+
+        <textarea id="st-code" class="code-editor" spellcheck="false"></textarea>
+
+        <div class="test-bar">
+          <span id="st-lbl-target" style="font-size:10.5px;color:var(--muted);text-transform:uppercase">Цель теста:</span>
+          <select id="st-team-pick"></select>
+          <input id="st-test-host" type="text" placeholder="127.0.0.1" value="127.0.0.1" />
+          <button type="button" class="btn-emerald" id="st-test-btn">Тест (без сдачи)</button>
+        </div>
+        <pre class="console-out" id="st-console"></pre>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:10.5px;color:var(--dim)" id="st-hint">Сохранение проверяет синтаксис Python и сразу делает перезагрузку.</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="st-cancel-btn" onclick="closeStudio()">Отмена</button>
+          <button type="button" class="btn-primary" id="st-save-btn">Сохранить и перезагрузить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plugin Errors Modal -->
+  <div class="modal-backdrop" id="errors-modal">
+    <div class="modal" style="width:min(780px,100%)">
+      <div class="modal-head">
+        <h3 id="errors-title">Ошибки плагина</h3>
+        <button type="button" id="errors-close-btn" onclick="closeErrors()">Закрыть</button>
+      </div>
+      <div class="modal-body" id="errors-body">
+        <div class="empty">Ошибок нет</div>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -672,6 +759,219 @@
     let sliceTeamId = '';
     let lastState = null;
     let toastTimer = null;
+    let sseState = 'conn';
+    let currentLang = (localStorage.getItem('hex_farm_lang') === 'en') ? 'en' : 'ru';
+
+    const I18N = {
+      ru: {
+        langSwitch: 'EN',
+        lightTheme: 'Светлая тема',
+        darkTheme: 'Тёмная тема',
+        subTitle: 'Телеметрия в реальном времени и редактор скриптов',
+        round: 'РАУНД',
+        targetsUp: 'ЦЕЛИ UP',
+        uptime: 'АПТАЙМ',
+        sseLive: 'SSE ОНЛАЙН',
+        sseConn: 'ПОДКЛЮЧЕНИЕ',
+        sseReconn: 'ПЕРЕПОДКЛ.',
+        kpiAccepted: 'Принято флагов',
+        kpiSeen: 'всего',
+        kpiThroughput: 'Скорость',
+        kpiFpm: 'флагов / мин',
+        kpiRejected: 'Отклонено',
+        kpiRate: 'доля принятых',
+        kpiWorkers: 'Активные воркеры',
+        kpiErrors: 'ошибки',
+        kpiPending: 'В очереди',
+        kpiDry: 'dry-run',
+        kpiRequests: 'Запросы к ACS',
+        kpiBatched: 'батч HTTP',
+        hdrChart: 'График флагов (10 с)',
+        legAcc: 'Принято',
+        legRej: 'Отклонено',
+        hdrPlugins: 'Управление плагинами',
+        loaded: 'загружено',
+        newScript: '+ Новый скрипт',
+        noPlugins: 'Плагины не загружены',
+        btnEdit: 'Ред.',
+        btnPause: 'Пауза',
+        btnResume: 'Старт',
+        btnReload: 'Перезаг.',
+        flagsLbl: 'флаги',
+        runsLbl: 'запуски',
+        errLbl: 'ош',
+        hdrMatrix: 'Матрица атак: сервис × команда',
+        matrixMeta: (s, t) => `${s} сервисов × ${t} команд`,
+        svcCol: 'Сервис',
+        waitMatrix: 'Ожидание телеметрии…',
+        sliceHint: 'Кликните по ячейке, чтобы отфильтровать журнал событий',
+        slicePrefix: 'Срез',
+        sliceReset: 'Сбросить срез',
+        hdrFeed: 'Журнал отправок',
+        fltAll: 'Все',
+        fltAcc: 'Принято',
+        fltRej: 'Отклонено',
+        noEvents: 'Нет подходящих событий',
+        submitPlaceholder: 'Ручная сдача: FLAG{...} или ForcAD flag...',
+        submitBtn: 'Сдать',
+        stNewTitle: 'Новый скрипт / плагин',
+        stEditTitle: 'Редактор скриптов',
+        stClose: 'Закрыть',
+        stCancel: 'Отмена',
+        stName: 'Slug / Имя',
+        stAcs: 'Сервис ACS',
+        stPort: 'Порт',
+        stKind: 'Тип запуска',
+        stOptPy: 'Python-плагин (exploit.py)',
+        stOptSh: 'Внешний скрипт (stdout)',
+        stFile: 'Имя файла',
+        stTarget: 'Цель теста:',
+        stTestBtn: 'Тест (без сдачи)',
+        stHint: 'Сохранение проверяет синтаксис Python и сразу делает перезагрузку.',
+        stSaveBtn: 'Сохранить и перезагрузить',
+        errTitle: 'Ошибки плагина',
+        errEmpty: 'Ошибок для этого плагина не зафиксировано',
+        errCols: ['Время', 'Статус', 'Цель', 'Задержка', 'Ошибка'],
+        customHost: 'Свой хост…',
+        errLoading: 'Загрузка…',
+        statusText: { accepted: 'принят', rejected: 'отклонён', 'dry-run': 'dry-run', error: 'ошибка', timeout: 'таймаут' },
+        toastSubmitted: n => `Отправлено флагов: ${n}`,
+        toastNeedName: 'Укажите имя / slug плагина',
+        toastNeedSave: 'Сначала сохраните или укажите имя скрипта',
+        runningTest: (n, h) => `Запуск ${n} на ${h}…`,
+      },
+      en: {
+        langSwitch: 'RU',
+        lightTheme: 'Light theme',
+        darkTheme: 'Dark theme',
+        subTitle: 'Live Telemetry & Script Studio',
+        round: 'ROUND',
+        targetsUp: 'TARGETS UP',
+        uptime: 'UP',
+        sseLive: 'LIVE SSE',
+        sseConn: 'CONNECTING',
+        sseReconn: 'RECONNECTING',
+        kpiAccepted: 'Accepted Flags',
+        kpiSeen: 'seen',
+        kpiThroughput: 'Throughput',
+        kpiFpm: 'flags / min',
+        kpiRejected: 'Rejected',
+        kpiRate: 'accept rate',
+        kpiWorkers: 'Active Workers',
+        kpiErrors: 'errors',
+        kpiPending: 'Queue / Pending',
+        kpiDry: 'dry-run',
+        kpiRequests: 'ACS Requests',
+        kpiBatched: 'batched HTTP',
+        hdrChart: 'Flag Throughput (10s)',
+        legAcc: 'Accepted',
+        legRej: 'Rejected',
+        hdrPlugins: 'Plugins Control',
+        loaded: 'loaded',
+        newScript: '+ New Script',
+        noPlugins: 'No plugins registered',
+        btnEdit: 'Edit',
+        btnPause: 'Pause',
+        btnResume: 'Resume',
+        btnReload: 'Reload',
+        flagsLbl: 'flags',
+        runsLbl: 'runs',
+        errLbl: 'err',
+        hdrMatrix: 'Service × Team Matrix',
+        matrixMeta: (s, t) => `${s} services × ${t} teams`,
+        svcCol: 'Service',
+        waitMatrix: 'Waiting for worker telemetry…',
+        sliceHint: 'Click a cell to filter the submissions feed',
+        slicePrefix: 'Slice',
+        sliceReset: 'Reset slice',
+        hdrFeed: 'Live Submissions Feed',
+        fltAll: 'All',
+        fltAcc: 'Accepted',
+        fltRej: 'Rejected',
+        noEvents: 'No matching submissions',
+        submitPlaceholder: 'Manual submit: FLAG{...} or ForcAD flag...',
+        submitBtn: 'Submit',
+        stNewTitle: 'New Script / Plugin',
+        stEditTitle: 'Script Studio',
+        stClose: 'Close',
+        stCancel: 'Cancel',
+        stName: 'Slug / Name',
+        stAcs: 'ACS Service',
+        stPort: 'Port',
+        stKind: 'Runner Kind',
+        stOptPy: 'Python Plugin (exploit.py)',
+        stOptSh: 'Standalone Script (stdout)',
+        stFile: 'Filename',
+        stTarget: 'Test Target:',
+        stTestBtn: 'Test Run (dry)',
+        stHint: 'Save validates Python syntax and hot-reloads immediately.',
+        stSaveBtn: 'Save & Hot-Reload',
+        errTitle: 'Plugin Errors',
+        errEmpty: 'No errors recorded for this plugin',
+        errCols: ['Time', 'Status', 'Target', 'Latency', 'Error'],
+        customHost: 'Custom host…',
+        errLoading: 'Loading…',
+        statusText: { accepted: 'accepted', rejected: 'rejected', 'dry-run': 'dry-run', error: 'error', timeout: 'timeout' },
+        toastSubmitted: n => `Submitted ${n} flag(s)`,
+        toastNeedName: 'Enter plugin name / slug',
+        toastNeedSave: 'Enter or save plugin name first',
+        runningTest: (n, h) => `Running ${n} against ${h}…`,
+      },
+    };
+
+    function t(key) { return I18N[currentLang][key]; }
+
+    function applyStaticLang() {
+      document.documentElement.lang = currentLang;
+      document.getElementById('lang-btn').textContent = t('langSwitch');
+      const isLight = document.body.classList.contains('light');
+      document.getElementById('theme-btn').textContent = isLight ? t('darkTheme') : t('lightTheme');
+
+      document.getElementById('lbl-accepted').textContent = t('kpiAccepted');
+      document.getElementById('lbl-throughput').textContent = t('kpiThroughput');
+      document.getElementById('lbl-fpm').textContent = t('kpiFpm');
+      document.getElementById('lbl-rejected').textContent = t('kpiRejected');
+      document.getElementById('lbl-workers').textContent = t('kpiWorkers');
+      document.getElementById('lbl-pending').textContent = t('kpiPending');
+      document.getElementById('lbl-requests').textContent = t('kpiRequests');
+      document.getElementById('lbl-batched').textContent = t('kpiBatched');
+
+      document.getElementById('hdr-chart').textContent = t('hdrChart');
+      document.getElementById('leg-acc').textContent = t('legAcc');
+      document.getElementById('leg-rej').textContent = t('legRej');
+      document.getElementById('hdr-plugins').textContent = t('hdrPlugins');
+      document.getElementById('new-plugin-btn').textContent = t('newScript');
+      document.getElementById('hdr-matrix').textContent = t('hdrMatrix');
+      document.getElementById('slice-reset').textContent = t('sliceReset');
+      if (!sliceService) document.getElementById('slice-text').textContent = t('sliceHint');
+
+      document.getElementById('hdr-feed').textContent = t('hdrFeed');
+      document.getElementById('flt-all').textContent = t('fltAll');
+      document.getElementById('flt-acc').textContent = t('fltAcc');
+      document.getElementById('flt-rej').textContent = t('fltRej');
+      document.getElementById('submit-input').placeholder = t('submitPlaceholder');
+      document.getElementById('submit-btn').textContent = t('submitBtn');
+
+      document.getElementById('studio-close-btn').textContent = t('stClose');
+      document.getElementById('st-cancel-btn').textContent = t('stCancel');
+      document.getElementById('st-lbl-name').textContent = t('stName');
+      document.getElementById('st-lbl-acs').textContent = t('stAcs');
+      document.getElementById('st-lbl-port').textContent = t('stPort');
+      document.getElementById('st-lbl-kind').textContent = t('stKind');
+      document.getElementById('st-opt-py').textContent = t('stOptPy');
+      document.getElementById('st-opt-sh').textContent = t('stOptSh');
+      document.getElementById('st-lbl-file').textContent = t('stFile');
+      document.getElementById('st-lbl-target').textContent = t('stTarget');
+      document.getElementById('st-test-btn').textContent = t('stTestBtn');
+      document.getElementById('st-hint').textContent = t('stHint');
+      document.getElementById('st-save-btn').textContent = t('stSaveBtn');
+      document.getElementById('errors-close-btn').textContent = t('stClose');
+      const sseKey = sseState === 'live' ? 'sseLive' : (sseState === 'reconn' ? 'sseReconn' : 'sseConn');
+      document.getElementById('sse-text').textContent = t(sseKey);
+    }
+
+    const TPL_PYTHON = `"""Exploit plugin: async def exploit(ctx, target)."""\n\nasync def exploit(ctx, target):\n    for loc in target.locators or []:\n        resp = await ctx.http.get(f"{target.base_url}/api/items/{loc}")\n        if resp.status_code == 200:\n            ctx.emit_text(resp.text)\n`;
+    const TPL_SCRIPT = `#!/usr/bin/env python3\n"""Standalone script runner: prints flags to stdout."""\nimport os, sys\n\nhost = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("CTF_HOST", "127.0.0.1")\nport = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("CTF_PORT", "8080")\nprint(f"[+] attacking {host}:{port}")\n# print("FLAG{...}")\n`;
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({
@@ -693,7 +993,7 @@
       el.style.borderColor = isErr ? 'var(--bad)' : 'var(--ok)';
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
     }
 
     function renderChart(series) {
@@ -750,46 +1050,50 @@
 
     function renderPlugins(plugins, mode) {
       const el = document.getElementById('plugin-list');
-      document.getElementById('plugins-meta').textContent = `${plugins.length} loaded`;
+      document.getElementById('plugins-meta').textContent = `${plugins.length} ${t('loaded')}`;
+      const canControl = mode !== 'journal';
+      document.getElementById('new-plugin-btn').disabled = !canControl;
       if (!plugins.length) {
-        el.innerHTML = '<div class="empty">No plugins registered</div>';
+        el.innerHTML = `<div class="empty">${esc(t('noPlugins'))}</div>`;
         return;
       }
-      const canControl = mode !== 'journal';
       el.innerHTML = plugins.map(p => {
         const dotColor = p.paused ? 'var(--amber)' : (p.errors > 5 ? 'var(--bad)' : 'var(--ok)');
         const statusText = p.paused ? 'PAUSED' : 'RUN';
-        const toggleLabel = p.paused ? 'Resume' : 'Pause';
+        const toggleLabel = p.paused ? t('btnResume') : t('btnPause');
         const toggleClass = p.paused ? 'btn-resume' : 'btn-pause';
+        const kind = p.kind === 'script' ? 'script' : 'python';
+        const kindLabel = kind === 'script' ? 'SCRIPT' : 'PY';
         return `
           <div class="plugin-row ${p.paused ? 'paused' : ''}">
             <div>
               <div class="plugin-name">
                 <span class="dot" style="color:${dotColor};background:${dotColor};width:6px;height:6px;"></span>
                 <span>${esc(p.name)}</span>
-                <span style="color:var(--dim);font-weight:400;font-size:10.5px">${p.port ? ':' + p.port : ''} ${statusText}</span>
+                <span class="kind-tag ${kind}">${kindLabel}</span>
+                <span style="color:var(--dim);font-weight:400;font-size:10px">${p.port ? ':' + p.port : ''} ${statusText}</span>
               </div>
               <div class="plugin-stats">
-                <span style="color:var(--ok)">flags: ${p.flags_accepted}</span>
-                <span>runs: ${p.runs}</span>
-                <span style="color:${p.errors ? 'var(--bad)' : 'var(--muted)'}">err: ${p.errors}</span>
+                <span style="color:var(--ok)">${t('flagsLbl')}: ${p.flags_accepted}</span>
+                <span>${t('runsLbl')}: ${p.runs}</span>
+                <button type="button" class="link-err" style="color:${p.errors ? 'var(--bad)' : 'var(--muted)'}" onclick="openErrors('${esc(p.name)}')">${t('errLbl')}: ${p.errors}</button>
               </div>
             </div>
             <div class="plugin-actions">
-              <button class="${toggleClass}" ${canControl ? '' : 'disabled'} onclick="togglePlugin('${esc(p.name)}')">${toggleLabel}</button>
-              <button ${canControl ? '' : 'disabled'} onclick="reloadPlugin('${esc(p.name)}')">Reload</button>
+              <button type="button" ${canControl ? '' : 'disabled'} onclick="openStudioEdit('${esc(p.name)}')">${t('btnEdit')}</button>
+              <button type="button" class="${toggleClass}" ${canControl ? '' : 'disabled'} onclick="togglePlugin('${esc(p.name)}')">${toggleLabel}</button>
+              <button type="button" ${canControl ? '' : 'disabled'} onclick="reloadPlugin('${esc(p.name)}')">${t('btnReload')}</button>
             </div>
           </div>`;
       }).join('');
     }
 
     function setMatrixSlice(svc, tid, tname) {
-      if (sliceService === svc && sliceTeamId === tid) {
-        clearSlice();
-      } else {
+      if (sliceService === svc && sliceTeamId === tid) clearSlice();
+      else {
         sliceService = svc;
         sliceTeamId = tid;
-        document.getElementById('slice-text').textContent = `Срез: ${svc} / ${tname || tid}`;
+        document.getElementById('slice-text').textContent = `${t('slicePrefix')}: ${svc} / ${tname || tid}`;
         document.getElementById('slice-reset').hidden = false;
       }
       if (lastState) {
@@ -801,7 +1105,7 @@
     function clearSlice() {
       sliceService = '';
       sliceTeamId = '';
-      document.getElementById('slice-text').textContent = 'Кликните по ячейке, чтобы отфильтровать журнал событий';
+      document.getElementById('slice-text').textContent = t('sliceHint');
       document.getElementById('slice-reset').hidden = true;
       if (lastState) {
         renderMatrix(lastState.services || [], lastState.teams || [], lastState.matrix || {});
@@ -812,11 +1116,11 @@
     function renderMatrix(services, teams, matrix) {
       const wrap = document.getElementById('matrix-wrap');
       if (!services.length || !teams.length) {
-        wrap.innerHTML = '<div class="empty">Waiting for services and target teams…</div>';
+        wrap.innerHTML = `<div class="empty">${esc(t('waitMatrix'))}</div>`;
         return;
       }
-      document.getElementById('matrix-meta').textContent = `${services.length} services × ${teams.length} teams`;
-      const thead = `<tr><th class="svc-col">Service</th>${teams.map(t => `<th title="${esc(t.host || '')}">${esc(t.name || t.id)}</th>`).join('')}</tr>`;
+      document.getElementById('matrix-meta').textContent = t('matrixMeta')(services.length, teams.length);
+      const thead = `<tr><th class="svc-col">${esc(t('svcCol'))}</th>${teams.map(tm => `<th title="${esc(tm.host || '')}">${esc(tm.name || tm.id)}</th>`).join('')}</tr>`;
       const rows = services.map(svc => {
         const svcMap = matrix[svc] || {};
         const tds = teams.map(t => {
@@ -850,41 +1154,59 @@
         return true;
       });
       if (!filtered.length) {
-        el.innerHTML = '<div class="empty">Нет подходящих событий</div>';
+        el.innerHTML = `<div class="empty">${esc(t('noEvents'))}</div>`;
         return;
       }
-      el.innerHTML = filtered.slice(0, 40).map(e => `
+      el.innerHTML = filtered.slice(0, 40).map(e => {
+        const stLabel = (t('statusText')[e.status] || e.status);
+        return `
         <div class="feed-row">
           <span style="color:var(--dim)">${esc(e.time_str)}</span>
-          <span class="pill ${esc(e.status)}">${esc(e.status)}</span>
+          <span class="pill ${esc(e.status)}">${esc(stLabel)}</span>
           <span class="truncate" style="color:var(--ok)">${esc(e.service)}</span>
           <span class="truncate hide-sm" style="color:var(--muted)">${esc(e.target)}</span>
           <span class="truncate hide-sm" style="color:var(--dim)">${esc(e.flag_tag)}</span>
           <span class="truncate" style="color:var(--ink)">${esc(e.message)}</span>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
     function render(state) {
       lastState = state;
       const m = state.meta || {};
       const k = state.kpis || {};
-      document.getElementById('event-sub').textContent = `${m.event_name || 'ctf-ad-farm'} · ${m.acs_kind ? m.acs_kind.toUpperCase() : 'AUTO'} · Live Telemetry & Runtime Control`;
+      const acs = state.acs || {};
+
+      document.getElementById('event-sub').textContent = `${m.event_name || 'ctf-ad-farm'} · ${m.acs_kind ? m.acs_kind.toUpperCase() : 'AUTO'} · ${t('subTitle')}`;
       const modeBadge = document.getElementById('mode-badge');
       modeBadge.className = `badge ${m.mode || ''}`;
       document.getElementById('mode-text').textContent = (m.mode || 'LIVE').toUpperCase();
-      document.getElementById('acs-badge').textContent = `ACS: ${(m.acs_kind || 'auto').toUpperCase()}`;
-      document.getElementById('uptime-badge').textContent = `UP ${fmtUptime(m.uptime_sec)}`;
+
+      const acsHealth = document.getElementById('acs-health-badge');
+      const acsOk = acs.ok !== false;
+      acsHealth.className = `badge ${acsOk ? 'live' : 'err'}`;
+      document.getElementById('acs-badge').textContent = `ACS ${(m.acs_kind || 'auto').toUpperCase()} · ${acsOk ? 'OK' : 'ERR'}`;
+      acsHealth.title = acsOk ? 'ACS polling healthy' : (acs.last_error || 'ACS poll error');
+
+      document.getElementById('targets-up-badge').textContent = `${t('targetsUp')} ${k.live_targets_pct ?? 100}%`;
+      document.getElementById('uptime-badge').textContent = `${t('uptime')} ${fmtUptime(m.uptime_sec)}`;
+
+      const rSec = Math.max(1, m.round_sec || 60);
+      const rRem = m.round_remaining_sec ?? rSec;
+      const pct = Math.max(0, Math.min(100, ((rSec - rRem) / rSec) * 100));
+      document.getElementById('round-label').textContent = `${t('round')} (${rSec}${currentLang === 'ru' ? 'С' : 'S'})`;
+      document.getElementById('round-timer').textContent = `${rRem}${currentLang === 'ru' ? 'с' : 's'}`;
+      document.getElementById('round-fill').style.width = `${pct.toFixed(1)}%`;
 
       document.getElementById('kpi-accepted').textContent = k.accepted ?? 0;
-      document.getElementById('kpi-seen').textContent = `seen: ${k.seen ?? 0}`;
+      document.getElementById('kpi-seen').textContent = `${t('kpiSeen')}: ${k.seen ?? 0}`;
       document.getElementById('kpi-fpm').textContent = k.flags_per_min ?? 0;
       document.getElementById('kpi-rejected').textContent = k.rejected ?? 0;
-      document.getElementById('kpi-rate').textContent = `accept rate: ${k.accept_rate ?? 100}%`;
+      document.getElementById('kpi-rate').textContent = `${t('kpiRate')}: ${k.accept_rate ?? 100}%`;
       document.getElementById('kpi-workers').textContent = k.active_workers ?? 0;
-      document.getElementById('kpi-errors').textContent = `errors: ${k.total_errors ?? 0}`;
+      document.getElementById('kpi-errors').textContent = `${t('kpiErrors')}: ${k.total_errors ?? 0}`;
       document.getElementById('kpi-pending').textContent = k.pending ?? 0;
-      document.getElementById('kpi-dry').textContent = `dry-run: ${k.dry_run ?? 0}`;
+      document.getElementById('kpi-dry').textContent = `${t('kpiDry')}: ${k.dry_run ?? 0}`;
       document.getElementById('kpi-requests').textContent = k.requests ?? 0;
 
       renderChart(state.series || []);
@@ -917,11 +1239,187 @@
       }
     }
 
+    // ---- Script Studio Modal ----
+    function populateTeamPicker() {
+      const sel = document.getElementById('st-team-pick');
+      const teams = (lastState && lastState.teams) || [];
+      sel.innerHTML = `<option value="">${esc(t('customHost'))}</option>` + teams.map(tm => `<option value="${esc(tm.host || '')}">${esc(tm.name || tm.id)} (${esc(tm.host || '')})</option>`).join('');
+    }
+
+    function openStudioNew() {
+      document.getElementById('studio-title').textContent = t('stNewTitle');
+      document.getElementById('st-name').value = '';
+      document.getElementById('st-name').disabled = false;
+      document.getElementById('st-acs').value = '';
+      document.getElementById('st-port').value = '8080';
+      document.getElementById('st-kind').value = 'python';
+      document.getElementById('st-file').value = 'exploit.py';
+      document.getElementById('st-code').value = TPL_PYTHON;
+      const out = document.getElementById('st-console');
+      out.textContent = '';
+      out.classList.remove('show');
+      populateTeamPicker();
+      document.getElementById('studio-modal').classList.add('open');
+    }
+
+    async function openStudioEdit(name) {
+      try {
+        const res = await fetch(`/api/plugins/${encodeURIComponent(name)}/source`);
+        const src = await res.json();
+        if (!res.ok) throw new Error(src.detail || 'failed to load source');
+        document.getElementById('studio-title').textContent = `${t('stEditTitle')} · ${src.name}`;
+        document.getElementById('st-name').value = src.name;
+        document.getElementById('st-name').disabled = true;
+        document.getElementById('st-acs').value = src.acs_name || src.name;
+        document.getElementById('st-port').value = src.port ?? '';
+        document.getElementById('st-kind').value = src.kind || 'python';
+        document.getElementById('st-file').value = src.filename || 'exploit.py';
+        document.getElementById('st-code').value = src.code || '';
+        const out = document.getElementById('st-console');
+        out.textContent = '';
+        out.classList.remove('show');
+        populateTeamPicker();
+        document.getElementById('studio-modal').classList.add('open');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function closeStudio() {
+      document.getElementById('studio-modal').classList.remove('open');
+    }
+
+    document.getElementById('new-plugin-btn').addEventListener('click', openStudioNew);
+
+    document.getElementById('st-kind').addEventListener('change', (ev) => {
+      const kind = ev.target.value;
+      const isNew = !document.getElementById('st-name').disabled;
+      if (kind === 'script') {
+        document.getElementById('st-file').value = 'run.py';
+        if (isNew) document.getElementById('st-code').value = TPL_SCRIPT;
+      } else {
+        document.getElementById('st-file').value = 'exploit.py';
+        if (isNew) document.getElementById('st-code').value = TPL_PYTHON;
+      }
+    });
+
+    document.getElementById('st-team-pick').addEventListener('change', (ev) => {
+      if (ev.target.value) document.getElementById('st-test-host').value = ev.target.value;
+    });
+
+    document.getElementById('st-code').addEventListener('keydown', (ev) => {
+      if (ev.key === 'Tab') {
+        ev.preventDefault();
+        const el = ev.target;
+        const start = el.selectionStart, end = el.selectionEnd;
+        el.value = el.value.slice(0, start) + '    ' + el.value.slice(end);
+        el.selectionStart = el.selectionEnd = start + 4;
+      }
+    });
+
+    document.getElementById('st-save-btn').addEventListener('click', async () => {
+      const name = document.getElementById('st-name').value.trim();
+      if (!name) return showToast('Укажите имя / slug плагина', true);
+      const portRaw = document.getElementById('st-port').value.trim();
+      const payload = {
+        name,
+        acs_name: document.getElementById('st-acs').value.trim() || name,
+        port: portRaw ? parseInt(portRaw, 10) : null,
+        kind: document.getElementById('st-kind').value,
+        filename: document.getElementById('st-file').value.trim(),
+        code: document.getElementById('st-code').value,
+      };
+      try {
+        const res = await fetch('/api/plugins', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'save failed');
+        document.getElementById('st-name').disabled = true;
+        showToast(data.message || `Saved ${data.name}`);
+        if (data.state) render(data.state);
+      } catch (err) {
+        const out = document.getElementById('st-console');
+        out.textContent = `[SAVE ERROR] ${err.message}`;
+        out.style.borderColor = 'var(--bad)';
+        out.classList.add('show');
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById('st-test-btn').addEventListener('click', async () => {
+      const name = document.getElementById('st-name').value.trim();
+      if (!name) return showToast('Сначала сохраните или укажите имя скрипта', true);
+      const host = document.getElementById('st-test-host').value.trim() || '127.0.0.1';
+      const portRaw = document.getElementById('st-port').value.trim();
+      const out = document.getElementById('st-console');
+      out.style.borderColor = 'var(--line)';
+      out.textContent = `Running ${name} against ${host}…`;
+      out.classList.add('show');
+      try {
+        const res = await fetch(`/api/plugins/${encodeURIComponent(name)}/test`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ host, port: portRaw ? parseInt(portRaw, 10) : null }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'test failed');
+        const lines = [
+          `status=${data.ok ? 'OK' : 'FAIL'}  latency=${data.latency_ms}ms  flags=${data.flags_count}`,
+          data.flag_tags && data.flag_tags.length ? `captured: ${data.flag_tags.join(', ')}` : 'captured: (none)',
+        ];
+        if (data.stdout) lines.push('--- stdout ---\n' + data.stdout.trim());
+        if (data.stderr) lines.push('--- stderr ---\n' + data.stderr.trim());
+        if (data.error) lines.push('--- error ---\n' + data.error);
+        out.textContent = lines.join('\n');
+        out.style.borderColor = data.ok ? 'var(--emerald)' : 'var(--bad)';
+      } catch (err) {
+        out.textContent = `[TEST ERROR] ${err.message}`;
+        out.style.borderColor = 'var(--bad)';
+      }
+    });
+
+    // ---- Errors Modal ----
+    async function openErrors(name) {
+      document.getElementById('errors-title').textContent = `${t('errTitle')} · ${name}`;
+      const body = document.getElementById('errors-body');
+      body.innerHTML = `<div class="empty">${esc(t('errLoading'))}</div>`;
+      document.getElementById('errors-modal').classList.add('open');
+      try {
+        const res = await fetch(`/api/plugins/${encodeURIComponent(name)}/errors`);
+        const data = await res.json();
+        const rows = data.errors || [];
+        if (!rows.length) {
+          body.innerHTML = `<div class="empty">${esc(t('errEmpty'))}</div>`;
+          return;
+        }
+        const cols = t('errCols');
+        body.innerHTML = `<table class="err-table"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>` +
+          rows.map(r => `<tr><td style="color:var(--dim)">${esc(r.time_str)}</td><td><span class="pill ${esc(r.status)}">${esc(t('statusText')[r.status] || r.status)}</span></td><td>${esc(r.team_name || r.target)}<div style="color:var(--dim);font-size:10px">${esc(r.target)}</div></td><td>${Math.round(r.latency_ms)}ms</td><td style="color:var(--bad)">${esc(r.error)}</td></tr>`).join('') +
+          `</tbody></table>`;
+      } catch (err) {
+        body.innerHTML = `<div class="empty" style="color:var(--bad)">${esc(err.message)}</div>`;
+      }
+    }
+
+    function closeErrors() {
+      document.getElementById('errors-modal').classList.remove('open');
+    }
+
     document.getElementById('slice-reset').addEventListener('click', clearSlice);
+
+    document.getElementById('lang-btn').addEventListener('click', () => {
+      currentLang = currentLang === 'ru' ? 'en' : 'ru';
+      localStorage.setItem('hex_farm_lang', currentLang);
+      applyStaticLang();
+      if (lastState) render(lastState);
+    });
 
     document.getElementById('theme-btn').addEventListener('click', () => {
       const isLight = document.body.classList.toggle('light');
-      document.getElementById('theme-btn').textContent = isLight ? 'Тёмная тема' : 'Светлая тема';
+      document.getElementById('theme-btn').textContent = isLight ? t('darkTheme') : t('lightTheme');
     });
 
     document.querySelectorAll('.filters button').forEach(btn => {
@@ -947,7 +1445,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'submit failed');
         input.value = '';
-        showToast(`Submitted ${data.enqueued} flag(s)`);
+        showToast(t('toastSubmitted')(data.enqueued));
         const s = await fetch('/api/state').then(r => r.json());
         render(s);
       } catch (err) {
@@ -955,6 +1453,11 @@
       }
     });
 
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') { closeStudio(); closeErrors(); }
+    });
+
+    applyStaticLang();
     fetch('/api/state').then(r => r.json()).then(render).catch(() => {});
 
     function connectSSE() {
@@ -962,14 +1465,16 @@
       const sseText = document.getElementById('sse-text');
       const sseBadge = document.getElementById('sse-badge');
       es.onopen = () => {
-        sseText.textContent = 'LIVE SSE';
+        sseState = 'live';
+        sseText.textContent = t('sseLive');
         sseBadge.style.borderColor = 'rgba(88,222,192,.45)';
       };
       es.onmessage = (ev) => {
         try { render(JSON.parse(ev.data)); } catch (_) {}
       };
       es.onerror = () => {
-        sseText.textContent = 'RECONNECTING';
+        sseState = 'reconn';
+        sseText.textContent = t('sseReconn');
         sseBadge.style.borderColor = 'rgba(245,185,107,.45)';
       };
     }
