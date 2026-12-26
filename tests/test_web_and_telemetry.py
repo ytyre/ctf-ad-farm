@@ -95,7 +95,11 @@ async def test_web_dashboard_api() -> None:
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         r_html = await client.get("/")
         assert r_html.status_code == 200
-        assert "ctf-ad-farm" in r_html.text
+        assert "AD Flag Farm" in r_html.text
+
+        r_img = await client.get("/static/hex-emblem.jpg")
+        assert r_img.status_code == 200
+        assert r_img.headers["content-type"].startswith("image/jpeg")
 
         r_state = await client.get("/api/state")
         assert r_state.status_code == 200

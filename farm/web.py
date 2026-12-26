@@ -10,13 +10,15 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 
 from .flags import FlagExtractor, normalize_flag
 from .telemetry import FarmTelemetry, mask_flag
 
-STATIC_INDEX = Path(__file__).resolve().parent / "static" / "index.html"
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+STATIC_INDEX = STATIC_DIR / "index.html"
+STATIC_EMBLEM = STATIC_DIR / "hex-emblem.jpg"
 
 
 class ManualSubmitBody(BaseModel):
@@ -256,6 +258,12 @@ def create_app(
         if not STATIC_INDEX.exists():
             return HTMLResponse("<h1>index.html missing</h1>", status_code=500)
         return HTMLResponse(STATIC_INDEX.read_text(encoding="utf-8"))
+
+    @app.get("/static/hex-emblem.jpg")
+    async def hex_emblem() -> FileResponse:
+        if not STATIC_EMBLEM.exists():
+            raise HTTPException(status_code=404, detail="hex-emblem.jpg not found")
+        return FileResponse(STATIC_EMBLEM, media_type="image/jpeg")
 
     @app.get("/api/state")
     async def api_state() -> dict[str, Any]:
